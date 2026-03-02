@@ -506,6 +506,76 @@ Combined with (iv): $G_S \leq \sum_\ell \lambda_\ell h(g_{B_\ell}) = h(g_S)$, i.
 When blocks span multiple segments of $h$, the argument encounters a fundamental obstruction. Jensen's inequality for convex $h$ gives $h(g_S) \leq \sum_\ell \lambda_\ell h(g_{B_\ell})$. Thus both $G_S$ and $h(g_S)$ are bounded above by $\sum_\ell \lambda_\ell h(g_{B_\ell})$, but in opposite directions from $h(g_S)$: $G_S \leq \sum_\ell \lambda_\ell h(g_{B_\ell})$ and $h(g_S) \leq \sum_\ell \lambda_\ell h(g_{B_\ell})$. The \emph{convexity gap} $\sum_\ell \lambda_\ell h(g_{B_\ell}) - h(g_S) \geq 0$ measures the nonlinearity of $h$ over $[g_{B_1}, g_{B_m}]$. Closing $G_S \leq h(g_S)$ requires that the slack from Condition~A absorbs this gap. This is automatic when $h$ is linear on $[g_{B_1}, g_{B_m}]$ (gap is zero), and is the key open step in the general case.
 \end{remark}
 
+
+\begin{lemma}[Two-block vector identity] \label{lem:twoblocks}
+Let $B_1 = \{j,\ldots,k\}$ and $B_2 = \{l,\ldots,m\}$ be two separated consecutive blocks, with $k < l-1$, so that the gap $G = \{k+1,\ldots,l-1\}$ is non-empty. Let $U_m = \{1,\ldots,m\}$, $U_{-j} = \{j,\ldots,n\}$, $U_{l-1} = \{1,\ldots,l-1\}$, and $U_{-(k+1)} = \{k+1,\ldots,n\}$, all members of $\mathcal{U}$. Then the following vector identity holds:
+\begin{equation} \label{eq:twoblockidentity}
+p_{B_1 \cup B_2} = p_{U_m} + p_{U_{-j}} - p_{U_{l-1}} - p_{U_{-(k+1)}}.
+\end{equation}
+Consequently,
+\begin{equation}
+f^-(p_{B_1 \cup B_2}) = \max_{s \in \mathcal{B}(F)} \bigl[s \cdot p_{U_m} + s \cdot p_{U_{-j}} - s \cdot p_{U_{l-1}} - s \cdot p_{U_{-(k+1)}}\bigr].
+\end{equation}
+\end{lemma}
+\begin{proof}
+The identity is verified by checking the coefficient of $(x_i, y_i)$ in the right-hand side for each $i \in \mathcal{V}$. The coefficient of $(x_i, y_i)$ on the right is
+\[
+\mathbbm{1}_{i \leq m} + \mathbbm{1}_{i \geq j} - \mathbbm{1}_{i \leq l-1} - \mathbbm{1}_{i \geq k+1}.
+\]
+For $i < j$: $1 + 0 - 1 - 0 = 0$. For $j \leq i \leq k$ ($i \in B_1$): $1 + 1 - 1 - 0 = 1$. For $k < i < l$ ($i \in G$): $1 + 1 - 1 - 1 = 0$. For $l \leq i \leq m$ ($i \in B_2$): $1 + 1 - 0 - 1 = 1$. For $i > m$: $0 + 1 - 0 - 1 = 0$. This equals $\mathbbm{1}_{B_1 \cup B_2}$, establishing~\eqref{eq:twoblockidentity}. The formula for $f^-$ follows since $f^-$ is the support function of $\mathcal{B}(F)$.
+\end{proof}
+
+\begin{remark}[Identity~\eqref{eq:twoblockidentity} does not close the gap] \label{rem:identitylimitation}
+Lemma~\ref{lem:twoblocks} is a signed analogue of the Case~1 identity~\eqref{identity}. However, the signed structure prevents a direct lower bound. For any $s \in \mathcal{B}(F)$, the constraints $s \cdot p_U \leq F(U)$ give upper bounds on the positive terms and upper bounds on $-($negative terms$)$, yielding:
+\[
+s \cdot p_{B_1 \cup B_2} = s \cdot p_{U_m} + s \cdot p_{U_{-j}} - s \cdot p_{U_{l-1}} - s \cdot p_{U_{-(k+1)}} \geq s \cdot p_{U_m} + s \cdot p_{U_{-j}} - F(U_{l-1}) - F(U_{-(k+1)}).
+\]
+But bounding $s \cdot p_{U_m} + s \cdot p_{U_{-j}}$ from below (without knowing which vertex $s^*$ achieves the maximum) requires the optimal $s^*$ to be simultaneously tight at $U_m$ and $U_{-j}$. This holds only when $g_{B_1 \cup B_2}$ lies in the linear segment of $h$ between $g_{U_{-j}}$ and $g_{U_m}$---which is again the single-segment condition of Lemma~\ref{lem:case2}.
+\end{remark}
+
+\begin{example}[The sub-boundary condition $(\star)$ may fail under conditions \textup{(i)--(iii)}] \label{ex:starcounterexample}
+We exhibit a set function $F$ satisfying conditions~\textup{(i)--(iii)} of Theorem~\ref{thm2} for which $(\star)$ fails at a non-consecutive set.
+
+Take $n = 3$, $Y = (1,1,1)$, $X = (1,2,3)$, and define $F$ on $\mathcal{U}$ by:
+\[
+F(U_1) = 1,\quad F(U_2) = 3,\quad F(\mathcal{V}) = 6,\quad F(U_{-2}) = 5,\quad F(U_{-3}) = 4.
+\]
+The boundary points $(g_U, G_U)$ are $(1,1), (\tfrac{3}{2}, \tfrac{3}{2}), (2,2), (\tfrac{5}{2}, \tfrac{5}{2}), (3,4)$, with slopes $1,1,1,3$ between consecutive pairs. This is boundary expanding convex \textup{(}condition~\textup{(ii)}\textup{)}. The lower convex hull is $h(g) = g$ for $g \in [1, \tfrac{5}{2}]$ and $h(g) = 3g - \tfrac{5}{2}$ for $g \in [\tfrac{5}{2}, 3]$.
+
+Consecutive submodularity \textup{(}condition~\textup{(i)}\textup{)} forces $F(\{2\}) = 2$: the relation $F(\{1\})+F(\{2\}) \geq F(\{1,2\})$ gives $F(\{2\}) \geq 2$, while $F(\{1,2\})+F(\{2,3\}) \geq F(\{2\})+F(\mathcal{V})$ gives $F(\{2\}) \leq 2$. Now set $F(\{1,3\}) = 4.5$. This satisfies Condition~A: $4.5 \leq F(\{1\})+F(\{3\}) = 1 + 4 = 5$. For $S = \{1,3\}$:
+\[
+g_S = \tfrac{1+3}{2} = 2,\quad G_S = \tfrac{4.5}{2} = 2.25,\quad h(g_S) = 2.
+\]
+Since $G_S = 2.25 > h(2) = 2$, the sub-boundary condition fails. Equivalently, the LP $\max\{4s_1+2s_2 : s \cdot p_U \leq F(U)\text{ for }U \in \mathcal{U}\}$ attains its optimum at $s^* = (1,0)$ with value $f^-(p_S) = 4 < 4.5 = F(S)$.
+
+\noindent This shows that conditions~\textup{(i)--(iii)} alone are \emph{insufficient} to guarantee $(\star)$ for all non-consecutive sets. \textup{(}CPP still holds for this $F$: the maximum over all partitions is $7$, achieved by the consecutive partition $\{\{1,2\},\{3\}\}$.\textup{)}
+\end{example}
+
+\begin{lemma}[Chain construction requires complementary additivity] \label{lem:chain-complementary}
+Let $\emptyset = T_0 \subsetneq T_1 \subsetneq \cdots \subsetneq T_n = \mathcal{V}$ be a maximal chain, and consider the marginal construction $x_{\sigma(i)} = F(T_i) - F(T_{i-1})$, $y_i = 1$ for all $i$ (where $\sigma(i)$ is the element added at step $i$). Then:
+\begin{enumerate}[(a)]
+\item The ascending boundary points $(g_{T_i}, G_{T_i})$ all lie on the line $G = g$ \textup{(}automatically\textup{)}.
+\item The descending boundary points also lie on this line---equivalently, $h$ is globally linear---if and only if $F$ satisfies the \emph{complementary additivity} condition:
+\begin{equation} \label{eq:complementary}
+F(T_j) + F(\mathcal{V} \setminus T_j) = F(\mathcal{V}) \quad \text{for all } j = 0, 1, \ldots, n. \tag{\textup{CA}}
+\end{equation}
+\end{enumerate}
+Since strong consecutive submodularity (condition~\textup{(i)}) already gives $F(T_j) + F(\mathcal{V} \setminus T_j) \geq F(\mathcal{V})$ for complementary consecutive pairs, condition~\eqref{eq:complementary} is an \emph{equality} condition---the submodularity inequality is tight for every complementary split of the chain.
+\end{lemma}
+\begin{proof}
+With the marginal construction, $C_x^{T_i} = \sum_{j=1}^i x_{\sigma(j)} = F(T_i)$ and $C_y^{T_i} = i$, so $G_{T_i} = F(T_i)/i = g_{T_i}$. This proves~(a).
+
+For the descending set $T_j^c = \mathcal{V} \setminus T_j$: $C_x^{T_j^c} = C_x^\mathcal{V} - C_x^{T_j} = F(\mathcal{V}) - F(T_j)$ and $C_y^{T_j^c} = n - j$. Thus $g_{T_j^c} = (F(\mathcal{V}) - F(T_j))/(n-j)$. For $G_{T_j^c} = g_{T_j^c}$ (lying on $G = g$), we need $F(T_j^c)/(n-j) = (F(\mathcal{V})-F(T_j))/(n-j)$, i.e., $F(T_j^c) = F(\mathcal{V}) - F(T_j)$, which is~\eqref{eq:complementary}.
+\end{proof}
+
+\begin{remark}
+Condition~\eqref{eq:complementary} is not implied by conditions~\textup{(i)--(iii)}. In Example~\ref{ex:starcounterexample}, $F(\{1,2\}) + F(\{3\}) = 3 + 4 = 7 > 6 = F(\mathcal{V})$, violating~\eqref{eq:complementary}. Geometrically, condition~\eqref{eq:complementary} means that for every prefix $T_j$ of the chain, $F$ is \emph{additive} over the complementary split: the anomaly of $\mathcal{V}$ is exactly the sum of the anomalies of $T_j$ and $T_j^c$. This is a very rigid condition, typically satisfied only for linear score functions $f(x,y) = ax + by$.
+\end{remark}
+
+\begin{corollary}[Complementary additivity implies CPP] \label{cor:CA-CPP}
+Let $F\colon 2^\mathcal{V} \rightarrow \mathbb{R}$ and $(F,X,Y)$ be a planar representation satisfying conditions~\textup{(i)--(iii)}. If there exists a maximal chain $\emptyset = T_0 \subsetneq \cdots \subsetneq T_n = \mathcal{V}$ such that $F$ satisfies~\eqref{eq:complementary}, then the marginal construction of Lemma~\ref{lem:chain-complementary} produces a globally linear $h$, Proposition~\ref{prop:chain} applies, and $F$ satisfies $\mathrm{CPP}(\mathbf{R}^+)$.
+\end{corollary}
+
 \begin{prop}[Single-segment condition via chain construction] \label{prop:chain}
 Suppose there exists a maximal chain $\emptyset = T_0 \subsetneq T_1 \subsetneq \cdots \subsetneq T_n = \mathcal{V}$ and a planar representation $(F, X, Y)$ with $y_i = 1$ for all $i$ and $x_{\sigma(i)}$ strictly increasing (where $\sigma(i)$ is the element added at step $i$ of the chain), under which the boundary graph $h$ is globally linear --- equivalently, all boundary points $(g_U, G_U)_{U \in \mathcal{U}}$ are collinear. Then every non-consecutive $S$ trivially satisfies the single-segment condition of Lemma~\ref{lem:case2}, and the sub-boundary condition~\eqref{star} holds for all $S \subseteq \mathcal{V}$ under Condition~A.
 \end{prop}
@@ -542,8 +612,12 @@ for any partition $\{S_j\}$. The middle inequality applies Theorem~\ref{thm1} to
 Condition~A is implied by full subadditivity ($F(S \cup T) \leq F(S) + F(T)$ for all disjoint $S, T$) via iterated application. Restrictions of convex subadditive score functions satisfy all of (i)--(iii) automatically, consistent with Theorem~\ref{thm1}.
 \end{remark}
 
-\begin{remark}
-The residual problem --- proving~\eqref{star} for non-consecutive sets whose blocks span multiple segments of $h$, without the chain construction --- is related to the structure of base polytopes in Edmonds' polymatroid theory~\cite{Edmonds70}. In the classical setting, the greedy algorithm produces a chain-based dual certificate. A fully combinatorial characterization of when a single $s^* \in \mathcal{B}(F)$ witnesses $s^* \cdot p_S \geq F(S)$ for all $S$ simultaneously remains an open problem.
+\begin{remark}[Open problem: CPP from (i)--(iii)]
+The residual problem has two distinct layers. First, as shown in Example~\ref{ex:starcounterexample}, the sub-boundary condition~\eqref{star} is \emph{not} implied by conditions~(i)--(iii) alone: there exist set functions satisfying all three conditions for which $f^-(p_S) < F(S)$ for some non-consecutive $S$. The proof strategy of using~\eqref{star} to establish CPP therefore cannot be completed via the support-function approach using conditions~(i)--(iii) alone.
+
+Second, the chain construction (Proposition~\ref{prop:chain} and Corollary~\ref{cor:CA-CPP}) does yield CPP when the stronger complementary additivity condition~\eqref{eq:complementary} holds, but this is not guaranteed by~(i)--(iii) alone. Whether CPP itself (not $(\star)$) holds under conditions~(i)--(iii) alone remains \emph{open}: Example~\ref{ex:starcounterexample} does not provide a CPP counterexample, since CPP holds for that $F$ despite $(\star)$ failing.
+
+In the classical setting of Edmonds' polymatroid theory~\cite{Edmonds70}, full submodularity of $F$ on all subsets implies that the Lov\'{a}sz extension equals the convex closure and automatically satisfies $f^L(\mathbbm{1}_S) = F(S)$ for all $S$. Our setting is weaker (only consecutive submodularity), so the 2D support function $f^-$ need not dominate $F$ on non-consecutive sets. A fully combinatorial proof of CPP directly from conditions~(i)--(iii), bypassing the sub-boundary route, remains an open problem.
 \end{remark}
 
 

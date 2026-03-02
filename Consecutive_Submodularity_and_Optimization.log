@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.24 (TeX Live 2022/Debian) (preloaded format=pdflatex 2026.3.1)  1 MAR 2026 20:23
+This is pdfTeX, Version 3.141592653-2.6-1.40.24 (TeX Live 2022/Debian) (preloaded format=pdflatex 2026.3.1)  1 MAR 2026 20:52
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -871,16 +871,16 @@ pdfTeX warning (ext4): destination with the same identifier (name{equation.2.19
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.481 \end{remark}
-                  ] [12]
+                  ] [12] [13] [14]
 
-Package natbib Warning: Citation `Edmonds70' on page 13 undefined on input line
- 546.
+Package natbib Warning: Citation `Edmonds70' on page 15 undefined on input line
+ 620.
 
 No file Consecutive_Submodularity_and_Optimization.bbl.
 
 Package natbib Warning: There were undefined citations.
 
-[13] (./Consecutive_Submodularity_and_Optimization.aux)
+[15] (./Consecutive_Submodularity_and_Optimization.aux)
 
 LaTeX Warning: There were undefined references.
 
@@ -889,13 +889,13 @@ ut' has not changed.
 (rerunfilecheck)             Checksum: A5200C284205EE4F74FBB99D60F7587C;842.
  ) 
 Here is how much of TeX's memory you used:
- 17621 strings out of 477975
- 285186 string characters out of 5839282
+ 17641 strings out of 477975
+ 285437 string characters out of 5839282
  1875330 words of memory out of 5000000
- 37385 multiletter control sequences out of 15000+600000
+ 37392 multiletter control sequences out of 15000+600000
  525998 words of font info for 91 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
- 108i,12n,106p,988b,749s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 108i,12n,106p,988b,656s stack positions out of 10000i,1000n,20000p,200000b,200000s
  </home/charles/.texlive2022/texmf-var/fonts/pk/ljfour/public/bbm/bbm10.600pk
 ></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr
 /share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/share
@@ -920,11 +920,11 @@ msfonts/cm/cmsy6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts
 y9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb
 ></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmti9.pfb></usr/
 share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on Consecutive_Submodularity_and_Optimization.pdf (13 pages, 347
-592 bytes).
+Output written on Consecutive_Submodularity_and_Optimization.pdf (15 pages, 362
+368 bytes).
 PDF statistics:
- 367 PDF objects out of 1000 (max. 8388607)
- 293 compressed objects within 3 object streams
- 92 named destinations out of 1000 (max. 500000)
+ 410 PDF objects out of 1000 (max. 8388607)
+ 333 compressed objects within 4 object streams
+ 105 named destinations out of 1000 (max. 500000)
  66 words of extra memory for PDF output out of 10000 (max. 10000000)
 
