@@ -621,6 +621,74 @@ In the classical setting of Edmonds' polymatroid theory~\cite{Edmonds70}, full s
 \end{remark}
 
 
+
+%-----------------------------------------------------------------------
+\subsection*{Direct proof of CPP from Condition~A}
+%-----------------------------------------------------------------------
+
+\begin{proposition}[CPP from Condition~A]
+\label{prop:CPP-from-condA}
+Let $F\colon 2^V \to \mathbb{R}$ satisfy Condition~A, i.e.,
+\[
+  F(S) \;\le\; \sum_{\ell} F(B_\ell)
+  \quad\text{for every }S\subseteq V,
+\]
+where $B_1,\dots,B_{m}$ are the maximal \emph{consecutive} blocks of $S$
+(maximal sub-intervals of $S$ in the priority ordering).
+Then $F$ satisfies CPP\@: for every partition $\{S_1,\dots,S_k\}$ of $V$,
+\[
+  \sum_{j=1}^{k} F(S_j)
+  \;\le\;
+  \max_{\text{consecutive partition }P'} \sum_{U\in P'} F(U).
+\]
+\end{proposition}
+
+\begin{proof}
+Fix any partition $\mathcal{P}=\{S_1,\dots,S_k\}$ of $V$.
+For each $j$, let $\mathcal{B}_j = \{B_{j,1},\dots,B_{j,m_j}\}$ denote
+the maximal consecutive blocks of $S_j$.
+By Condition~A applied to $S_j$:
+\[
+  F(S_j) \;\le\; \sum_{\ell=1}^{m_j} F(B_{j,\ell}).
+\]
+Summing over all parts:
+\[
+  \sum_{j=1}^{k} F(S_j)
+  \;\le\;
+  \sum_{j=1}^{k}\sum_{\ell=1}^{m_j} F(B_{j,\ell}).
+\]
+It remains to observe that $\mathcal{B} := \bigcup_j \mathcal{B}_j$
+is itself a \emph{consecutive} partition of $V$:
+\begin{itemize}
+  \item \emph{Covers $V$:} The blocks $\mathcal{B}_j$ partition $S_j$, and
+        the parts $S_j$ partition $V$, so $\mathcal{B}$ covers $V$.
+  \item \emph{Pairwise disjoint:} Blocks within a single $S_j$ are disjoint
+        by construction; blocks from distinct $S_j, S_{j'}$ are disjoint
+        because $S_j \cap S_{j'} = \emptyset$.
+  \item \emph{Each block is consecutive:} Every $B_{j,\ell}$ is a
+        consecutive interval in the priority ordering by the definition
+        of a maximal consecutive block.
+\end{itemize}
+Hence $\mathcal{B}$ is a consecutive partition of $V$, and
+\[
+  \sum_{j,\ell} F(B_{j,\ell})
+  \;=\; \mathrm{score}(\mathcal{B})
+  \;\le\; \max_{\text{consecutive }P'} \mathrm{score}(P').
+\]
+Combining the two displayed inequalities gives CPP\@.
+\end{proof}
+
+\begin{remark}
+Proposition~\ref{prop:CPP-from-condA} shows that \emph{Condition~A alone
+suffices for CPP}; conditions~(i) and~(ii) are not required for this
+implication.  In particular, the exchange/decrossing argument and the
+sub-boundary route~$(\star)$ are both unnecessary for CPP itself.
+Conditions~(i) and~(ii) presumably play their roles elsewhere in the
+proof of Theorem~2 (e.g., in establishing the boundary structure or the
+convex-hull representation), but CPP follows from the elementary
+inequality of Condition~A by a direct block-decomposition argument.
+\end{remark}
+
 \bibliographystyle{plain}
 \bibliography{optimization}
 
