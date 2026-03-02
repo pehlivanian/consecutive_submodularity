@@ -1,0 +1,670 @@
+\documentclass{article}
+
+\usepackage{latexsym}
+\usepackage{fancyhdr}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage{bbm}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{scrextend}
+\usepackage{dirtytalk}
+\usepackage{titlesec}
+% \usepackage[demo]{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{verbatim}
+\usepackage{pdfpages}
+\usepackage[shortlabels]{enumitem}
+\usepackage[margin=1.2in]{geometry}
+\lhead{Charles Pehlivanian}
+\rhead{Consecutive Submodularity and Combinatorial Optimization}
+\cfoot{\thepage}
+\pagestyle{fancy}
+
+
+\setcounter{secnumdepth}{4}
+
+
+\hypersetup{colorlinks=true, urlcolor=blue}
+
+\newcommand{\ignore}[1]{}
+\newcommand\numberthis{\addtocounter{equation}{1}\tag{\theequation}}
+
+\newtheorem{thm}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{sublemma}{Lemma}[lemma]
+\newtheorem{corollary}{Corollary}
+\newtheorem{prop}{Proposition}
+
+\newtheoremstyle{case}{}{}{}{}{}{:}{ }{}
+\theoremstyle{case}
+\newtheorem{case}{Case}
+
+\DeclareMathOperator*{\argmax}{argmax} % thin space, limits underneath in displays
+\DeclareMathOperator*{\argmin}{argmin} % thin space, limits underneath in displays
+\newcommand{\stirlingii}{\genfrac{\{}{\}}{0pt}{}}
+
+\newenvironment{example}[1]{\par\noindent\underline{Example:}\space#1}{}
+
+\newenvironment{claim}[1]{\par\noindent\underline{Claim:}\space#1}{}
+\newenvironment{claimproof}[1]{\par\noindent\underline{Proof:}\space#1}{\hfill $\blacksquare$}
+
+\makeatletter
+\def\BState{\State\hskip-\ALG@thistlm}
+\makeatother
+
+\begin{document}
+\sloppy
+
+\begin{center}
+    \Large
+    \textbf{Consecutive Submodularity and Relaxation Techniques for Combinatorial Optimization}
+    \vspace{0.2cm}
+    \large
+
+    \text{Charles A. Pehlivanian}
+    \vspace{0.4cm}
+\end{center}
+\begin{abstract} 
+	We introduce the notion of consecutive submodularity and a notion of relaxation by expectation that lead to a simplification and exact solutions of certain combinatorial problems.\end{abstract}
+
+\section{Preliminaries}
+Let $n \in \mathbb{N}$ be positive and set $\mathcal{V} = \{1, \dots, n\}$. We consider optimization problems of the type
+\begin{equation} \label{genpartopt}
+F^{*} = \max_{\substack{P = \left\lbrace S_1, \dots, S_t\right\rbrace}} {\sum_{j=1\ldots t}F\left(S_j\right)}
+\end{equation}
+where $F\colon 2^{\mathcal{V}} \rightarrow \mathbb{R}$ is a set function, and $P = \left\lbrace S_1, \dots, S_t\right\rbrace$ is a partition of $\mathcal{V}$. Setting $t = 1$ yields the well-studied case
+\begin{equation} \label{gensubsetopt}
+F^{*} = \max_{S \subseteq \mathcal{V}}F\left( S\right)
+\end{equation}
+Regularity assumptions on $F$ must be made, since it is only discrete, and (quasi)convexity, concavity are not suitable What has turned out to be relevant in a wide variety of applications is the notion of $\textit{submodularity}$. 
+\begin{definition}
+A set function $F \colon 2^\mathcal{V} \rightarrow \mathbb{R}$ is \emph{submodular} if, for any $S, T \subseteq \mathcal{V}$, we have
+\begin{equation}
+F\left( S\right) + F\left( T\right) \geq F\left( S\cap T\right) + F\left( S\cup T\right)
+\end{equation}
+\end{definition}
+It can be shown that the submodularity property is equivalent to a notion of $\textit{diminishing returns}$ [\citep{Bach}] in the sense that, for $A \subseteq B \subseteq \mathcal{V}$, and $x \in \mathcal{V}\setminus B$, we have 
+\begin{equation}
+F\left( A \cup \left\lbrace x\right\rbrace \right) - F\left( A\right) \geq F\left( B \cup \left\lbrace x\right\rbrace \right) - F\left( B\right) 
+\end{equation}
+
+Assuming submodularity in $F$ allows for approximate maximization in polynomial time, and exact minimization routines \dots [elaborate... we will elaborate in all its entirety the approximation and relaxation techniques for unconstrained submodular maximization and minimization]
+
+In [\citep{PehlNeill}], the authors arrive at (\ref{genpartopt}) from the point of view of Spatial Scan Statistics. The \emph{spatial scan statistic} is a widely used methodological approach for spatial and space-time cluster detection, first proposed by Kulldorff~\citep{Kull1,KN} and building on prior work in scan statistics by Naus, Glaz, and others~\citep{Naus1,Naus2,GN}.  Spatial scanning has been used for detection of high-risk clusters for cancer and other chronic diseases, emerging infections in human and animal populations, suspicious network activity, areas of increased brain activity from imaging data, and many other applications~\citep{Kull1,Neill1}.  In the usual spatial scan setting, data elements $s_i$, for $i \in \{1,\ldots,n\}$, represent spatial locations with associated values $x_i$ (representing counts or concurrent measurements) and $y_i$ (representing baselines, expectations, or populations).  The goal is to identify a subset of locations with unusual (typically, increased) values of $x_i$ as compared to the expected $y_i$.  This is done by maximizing a log-likelihood ratio statistic $F(S)$ over subsets $S \subseteq \{s_1,\ldots,s_n\}$, assuming a parametric model for the $x_i$, usually within problem-specific constraints, etc.
+
+Formally, let $X = \left\lbrace x_1, \dots, x_n\right\rbrace$, $Y = \left\lbrace y_1, \dots, y_n\right\rbrace$ be finite real sequences with $y_i > 0$, for all $i$.  Denote by $\mathcal{D} = \mathcal{D}_{X,Y}$ the set of tuples $\left\lbrace \left( x_i, y_i\right) \right\rbrace = \left\lbrace s_i\right\rbrace$ associated with $X$, $Y$. $\mathcal{D}$ is assumed to have an order induced by a $\textit{priority function}$ on the sequences $X$, $Y$, in our case, $\mathcal{D}$ is ordered by the priority $g(x,y) = \frac{x}{y}$. It is assumed in the following that $X$, $Y$ are ordered to satisfy $\frac{x_1}{y_1} \leq \frac{x_2}{y_2} \leq \dots \leq \frac{x_n}{y_n}$. The diversity measurement is given by a $\textit{score function}$ which measures the anomaly at a location $i$ by $f\left( x_i,y_i\right)$ or in a region $S \subseteq \mathcal{V}$ by $f\left( \sum_{i \in S}x_i, \sum_{i \in S}y_i\right)$. The notion of score function from the spatial scan statistics literature formalizes this.
+
+\begin{definition}
+A \emph{score function} is a continuous function $f(x, y)\colon \mathbb{R} \times \mathbb{R}^{+} \to \mathbb{R}$ with continuous extension to the origin in any wedge $\mathcal{W}\left(\mu_1,\mu_2\right) = \left\lbrace (x,y) : y > 0, \mu_1 \leq \frac{x}{y} \leq \mu_2 \right\rbrace$, for $-\infty < \mu_1 \leq \mu_2 < \infty$, with $\lim_{(x,y) \in \mathcal{W} \rightarrow (0,0)} f(x,y) = 0$.  
+\end{definition}
+
+The regularity condition on $\mathcal{W}$ in wedges simply guarantees a continuous extension to the origin on any positive cone in $\mathbf{R}^+$, for $\textit{rational score functions}$  of the form $f(x,y) = x^\alpha y^{-\beta}$, $\alpha, \beta > 0$ the constraint corresponds to the requirement $\alpha > \beta$. We do not assume smoothness beyond continuity, nor (quasi)convexity, etc., unless explicitly stated. As above, $f$ can be associated with a real-valued set function on $2^{\mathcal{V}}$ by defining $F(S) = f(\sum_{i \in S}x_i, \sum_{i \in S}y_i)$.  
+
+For a given $f$, We are interested in maximal partitions for $F$, i.e., solutions to the program
+\begin{equation} \label{mainopt}
+P^{*} = \argmax_{\substack{P = \left\lbrace S_1, \dots, S_t\right\rbrace}} {\sum_{j=1\ldots t}F\left(S_j\right)} = \argmax_{\substack{P = \left\lbrace S_1, \dots, S_t\right\rbrace}} {\sum_{j=1\ldots t}f\left( \sum_{i \in S_j}x_i, \sum_{i \in S_j}y_i\right)}.
+\end{equation}
+
+According the results in [\citep{PehlNeill}], under certain conditions, we can restrict our attention to consecutive partitions.
+
+\begin{definition}
+A \emph{consecutive subset} of $\mathcal{V}$ is a subset of the form $U_j^k = \left\lbrace j, j+1, \dots, k \right\rbrace$ for some $1 \leq j \leq k \leq n$. A \emph{consecutive partition} $\mathcal{P} = \left\lbrace S_1, \dots, S_t\right\rbrace$ is a partition of $\mathcal{V}$ such that each $S_i$ is a consecutive subset. 
+\end{definition}
+Letting $\mathcal{P}_{c}$ be the set of consecutive partitions of $\mathcal{V}$, it is easy to see that  $| \mathcal{P}_c | = \frac{n(n+1)}{2} + 1$. 
+
+We fix the notation $U_j^k = \left\lbrace j, j+1, \dots, k \right\rbrace$, $U_j = \left\lbrace 1, 2, \dots, j \right\rbrace$, and $U_{-k} = \left\lbrace k, k+1, \dots, n \right\rbrace$., for $1 \leq j,k \leq n$. Call $U_j$ an $\textit{ascending}$ consecutive set, while $U_{-k}$ is $\textit{descending}$. In addition let $C_x^{j,k} = \sum_{i=j}^k x_i$, $C_x^j = \sum_{i=1}^j x_i$, $C_x^{-k} = \sum_{i=k}^n x_i$, the ascending and descending versions. Similarly define $C_y^{j,k}$, $C_y^j$, $C_y^{-k}$, and write $C^{j,k} = \frac{C_x^{j,k}}{C_y^{j,k}}$, $C^j = \frac{C_x^j}{C_y^j}$, $C^{-k} = \frac{C_x^{-k}}{C_y^{-k}}$.
+
+\begin{definition}
+The set function $F$ satisfies the Consecutive Partitions Property (CPP) if the solution
+\begin{equation} \label{CPP}
+\mathcal{P}^* = \argmax_{\substack{\mathcal{P} \\ \vert \mathcal{P}\vert = t}} {\sum\limits_{j=1}^{T}F\left( S_j\right)} = \argmax_{\substack{\mathcal{P} \\ \vert \mathcal{P}\vert = t}} {\sum\limits_{j=1}^{T}f( \sum_{i \in P_j}x_i, \sum_{i \in P_j}y_i)}
+\end{equation}
+is a consecutive partition, for all $X, Y$. $F$ satisfies the Weak Consecutive Partitions Property (WCPP) if the solution
+\begin{equation} \label{WCPP}
+\mathcal{P}^* = \argmax_{\substack{\mathcal{P} \\ \vert \mathcal{P}\vert \leq t}} {\sum\limits_{j=1}^{T}F\left( S_j\right)}
+\end{equation}
+is a consecutive partition, for any $X, Y$. $F$ satisfies CPP$(\mathbf{R}^+)$, WCPP$(\mathbf{R}^+)$ if it satisfies CPP, WCPP, respectively, for $X \subseteq \mathbf{R}^+$, $Y$.
+\end{definition}
+
+The following was shown in [\citep{PehlNeill}].
+
+\begin{thm} \label{thm1}
+Let $f$ be a score function and let $F$ be the restriction of $f$, $F \colon 2^{\mathcal{V}} \rightarrow \mathbb{R}$, defined by $F\left( S\right) = f\left( \sum_{i \in S}x_i, \sum_{i \in S}y_i\right)$. If $f$ is convex, then $F$ satisfies WCPP. If in addition $f$ is subadditive, then $F$ satisfies CPP. For functions $F$ satisfying either CPP or WCPP, there is an worst-case $\mathcal{O}\left( n^2t\right)$ algorithm which finds an exact solution to (\ref{CPP}) or (\ref{WCPP}).
+\end{thm}
+
+\subsection{Relaxation Methods}
+These results can be placed in the context of some well-known relaxation methods for solving (\ref{genpartopt}) directly, for which $F$ is not $\textit{a priori}$ defined as a restriction of an ambient $f$. Although the program in (\ref{gensubsetopt}) is more common in the literature, our aim is to study it as the $t=1$ case of the more more general (\ref{genpartopt}). The standard approaches specify a relaxation $f$ of $F$, defined on the unit hypercube $[0,1]^n \subseteq \mathbb{R}^n$. For unconstrained minimization problems, the Lovasz extension $F_L$ [\citep{Bach}] defines a continuous, convex function on $[0,1]^n$ for which $F_L\left( \mathbbm{1}_S\right) = F(S)$, for each $S \subseteq \mathcal{V}$, in the case that $F$ is submodular. An exact minimization can be found by using an ellipsoid-like method directly on $F_L$. In contrast, the maximization in (\ref{genpartopt}) is NP-hard, even for $F$ submodular. An approximate solution can be obtained by defining the multilinear extension 
+\begin{equation}
+F_M(x) = \sum_{S \subseteq \mathcal{V}}F\left( S\right)\prod_{i \in S}x_i\prod_{i \in \mathcal{V}\setminus{S}}\left( 1-x_i\right).
+\end{equation}
+For $F$ submodular, $F_M$ satisfies a $\textit{diminishing returns}$ [\citep{Bian}] condition $\frac{\partial^2F_M}{\partial x_i \partial x_j} \leq 0$, for all $i,j$ (this condition is sometimes referred to as $\textit{continuous submodularity}$ (\citep{Bach2})), so it is convex along all lines $\bold{e_i} - \bold{e_j}$ in $\mathbf{R}^n$. $F_M$ admits an $(1 - \frac{1}{e})$ approximation to ($\ref{genpartopt}$) by applying the greedy algorithm. Note that the results in the previous section do not rely on submodularity assumptions.
+\vspace{2.5}
+\begin{example}
+Define $f\colon \mathbf{R}^2 \rightarrow \mathbf{R}$ by $f\left( x,y\right) = \frac{x^2}{y}$, and let $F$ be the restriction of $F$ to $2^\mathcal{V}$ For $X = \left\lbrace 0,7,8,9\right\rbrace$, $Y = \left\lbrace 4,7,1,1\right\rbrace$, and $S=\left\lbrace 1,3 \right\rbrace$. $T=\left\lbrace 0,2,3 \right\rbrace$, we have $F(S)+F(T) \approx 80.1667$ while $F(S\cup T)+F(S\cap T) \approx 125.3077}$, hence $F$ is not submodular. $f$ is convex, subadditive on the upper half-plane, so by (\ref{thm1}) an exact solution to (\ref{genpartopt}) be found in quadratic time in $n$.
+\end{example}
+$F$ does satisfy a weaker, related condition.
+
+\begin{definition}
+A set function $F \colon 2^\mathcal{V} \rightarrow \mathbb{R}$ is \emph{weakly consecutive submodular} if, for any $U, V \subseteq \mathcal{V}$, $U, V$ consecutive subsets, with $U \cup V$ consecutive, we have
+\begin{equation} \label{submod}
+F\left( U\right) + F\left( V\right) \geq F\left( U\cap V\right) + F\left( U\cup V\right)
+\end{equation}
+$F$ is \emph{(strongly) consecutive submodular} if (\ref{submod}) holds for any consecutive $U, V \subseteq \mathcal{V}$.
+\end{definition}
+
+The condition $U \cup V$ be consecutive, for $U, V$ consecutive is equivalent to $U \cap V \not = \emptyset$. There is an equivalent characterization of weak consecutive submodularity in terms of diminishing returns. 
+
+\begin{prop} \label{consdimreturns}
+Let $F$ be as above, then $F$ is weakly consecutive submodular if and only if for any consecutive $U \subseteq \mathcal{V}$, we have
+\begin{enumerate}[(i)]
+	\item if $\max{\left( U\right)} = k \leq n$, and $U \subseteq V \subseteq U_k$ for $V$ consecutive with $\max{\left( V\right)} = k$ then
+	\begin{equation}
+	F\left( U\right) - F\left( U\setminus{\left\lbrace k\right\rbrace}\right) \geq F\left( V\right) - F\left( V\setminus{\left\lbrace k\right\rbrace} \right),
+	\end{equation}
+	\item if $\min{\left( U\right)} = j \geq 1$, and $U \subseteq V \subseteq U_{-j}$ for $V$ consecutive with $\min{\left( V\right)} = j$ then
+	\begin{equation}
+	F\left( U\right) - F\left( U\setminus{\left\lbrace j\right\rbrace}\right) \geq F\left( V\right) - F\left( V\setminus{\left\lbrace j\right\rbrace} \right).
+	\end{equation} 
+\end{enumerate}
+\end{prop}
+\begin{proof}
+\begin{enumerate}[(i)]
+    \item To show sufficiency, let $U, V \subseteq \mathcal{V}$ be consecutive with $U \cap V \not = \emptyset$. If $U \subseteq V$ then the inequality (\ref{submod}) trivially holds. 
+    So without loss of generality we assume $\max{V} > \max{U}$. Write $V\setminus{U} = \left\lbrace v_1, \dots, v_r\right\rbrace$, with $v_i > \max{\left( U\right)}$, for all $i$.
+Assume $\left\lbrace v_1, \dots, v_r\right\rbrace$ is ordered. For each $i = 1, \dots, r$,
+\begin{align*}
+F\left( \left( U\cap V\right) \cup \left\lbrace v_1, \dots, v_i\right\rbrace \right) &- F\left( \left(U\cap V\right) \cup \left\lbrace v_1, \dots, v_{i-1}\right\rbrace \right) \geq \\ &F\left( U \cup \left\lbrace v_1, \dots, v_i\right\rbrace \right) - F\left( U \cup \left\lbrace v_1, \dots, v_{i-1}\right\rbrace \right)
+\end{align*}
+so
+\begin{align*}
+\sum_{i=1}^r [ F\left( \left( U\cap V\right) \cup \left\lbrace v_1, \dots, v_i\right\rbrace \right) &- F\left( \left(U\cap V\right) \cup \left\lbrace v_1, \dots, v_{i-1}\right\rbrace \right) ] \geq \\ 
+&\sum_{i=1}^r [ F\left( U \cup \left\lbrace v_1, \dots, v_i\right\rbrace \right) - F\left( U \cup \left\lbrace v_1, \dots, v_{i-1}\right\rbrace \right) ].
+\end{align*}
+Therefore $F\left( U\right) - F\left( U\cap V\right) \geq F\left( U\cup V\right) - F\left( V\right)$. So $F$ is weakly consecutive submodular. This concludes the proof of sufficiency.
+To show necessity, take $U \subseteq \mathcal{V}$ consecutive, with $\min{\left( U\right)} = j \geq 1$, and let $V \subseteq \mathcal{V}$ satisfy $U \subseteq V \subseteq U_{-j}$. Set $S = U$, $T = V\cap U_{-(j+1)}$, then $S \cap T = U\setminus{\left\lbrace j\right\rbrace}$, and $S\cup T = V$, and since $S$, $T$ are both consecutive, $F\left( S\right) - F\left( S\cap T\right) \geq F\left( S\cup T\right) - F\left( T\right)$, and it follows that $F\left( U\right) - F\left( U\setminus{\left\lbrace k\right\rbrace}\right) \geq F\left( V\right) - F\left( V\setminus{\left\lbrace k\right\rbrace} \right)$.
+\item
+This case is handled analogously.
+\end{enumerate}
+\end{proof}
+
+Note that weak consecutive submodularity does not allow us to conclude that $F\left(C^{1,j-1}\right) - F\left( C^{1,1}\right) \geq F\left( C^{1,j}\right) - F\left(C^{1,1} \right)$, for example. We will see that there are consecutive submodular functions which are also \textit{ascending boundary expanding,} the above inequality implies that $F\left( C^{1,j-1}\right) \geq F\left( C^{1,j}\right)$, whic the expanding property would imply $F\left( C^{1,j-1}\right) \leq \frac{C_y^{1,j-1}}{C_y^{1,j}}F\left( C^{1,j}\right) < F\left( C^{1,j}\right)$, a contradiction. Also note that the strong consecutive submodularity condition doesn't lend itself to an obvious analogous notion of diminishing returns; the argument requires that $U \cup \lbrace{ v\rbrace}$ be consecutive, for some $v \in V$, which may not hold in the general $U \cap V = \emptyset$ case. [Is there a stronger notion of diminishing returns that is equivalent to strong consecutive submodularity?]
+\vspace{2.5}
+\begin{example}
+Consider $f\left( x,y\right) = \frac{x^2}{y}$ as before, for arbitrary subsets $X \subseteq \mathbf{R}, Y \subseteq \mathbf{R}^+$. We saw that there are subsets $X, Y$ for which $F$ is not submodular. We will show that $F$ is consecutive submodular. To this end choose consecutive $A, B$ in $\mathcal{V}$. Note that the cases $A \subseteq B$ and $A\cap B = \emptyset$ are trivial or follow from subadditivity of $f$, repsectively. So assume $A = \left\lbrace i, \dots, k\right\rbrace$, $B = \left\lbrace j, \dots, l\right\rbrace$, with $i \leq j \leq k \leq l$. Set 
+\begin{align*}
+x_{A\setminus B} &= \sum_i^jx_i \quad x_{A\cap B} = \sum_j^kx_i \quad x_{B\setminus A}=\sum_k^lx_i \\
+y_{A\setminus B} &= \sum_i^jy_i \quad y_{A\cap B} = \sum_j^ky_i \quad x_{B\setminus A}=\sum_k^ly_i
+\end{align*}
+Then
+\[
+Q_{A\setminus B} \leq Q_{A\cap B} \leq Q_{B\setminus A}
+\]
+where $Q_{A\setminus B} = \frac{x_{A\setminus B}}{y_{A\setminus B}}$,  $Q_{A\cap B} = \frac {x_{A\cap B}}{y_{A\cap B}}$ and $Q_{B\setminus A} = \frac{x_{B\setminus A}}{y_{B\setminus A}}$.
+To show that 
+\begin{align} \label{Idiff}
+I \vcentcolon= \frac{(x_{A\setminus B}+x_{A\cap B})^2}{y_{A\setminus B}+y_{A\cap B}} + \frac{(x_{A\cap B}+x_{B\setminus A})^2}{y_{A\cap B}+y_{B\setminus A}} - \frac{(x_{A\setminus B}+x_{A\cap B}+x_{B\setminus A})^2}{y_{A\setminus B}+y_{A\cap B}+y_{B\setminus A}} - \frac{(x_{A\cap B})^2}{y_{A\cap B}} \geq 0
+\end{align}
+write
+\begin{align*}
+\frac{\partial I}{\partial x_{B \setminus A}} &= \frac{2\left( y_{A \setminus B}\left( x_{A \cap B} + x_{B \setminus A}\right) - x_{A \setminus B}\left( y_{A \cap B} - y_{B \setminus A}\right) \right)}{(y_{A\cap B}+y_{B\setminus A})(y_{A\setminus B}+y_{A\cap B}+y_{B\setminus A})}\\
+&= \frac{2y_{A\setminus B}y_{A\cap B}(Q_{A\cap B}-Q_{A\setminus B})y_{A\cap B}+(Q_{B\setminus A}-Q_{A\setminus B})y_{B\setminus A})}{(y_{A\cap B}+y_{B\setminus A})(y_{A\setminus B}+y_{A\cap B}+y_{B\setminus A})}
+\end{align*}
+Since this is everywhere nonnegative, and since $\frac{\partial}{\partial Q_{B \setminus A}} = \frac{1}{y_{B \setminus A}}\frac{\partial}{\partial x_{B \setminus A}}$ it is sufficient to show that the substitution $Q_{B\setminus A} = Q_{A\cap B}$ in \ref{Idiff} makes the expression nonnegative. Writing $x_{B \setminus A} = Q_{b \setminus A}y_{B \setminus A}$, this gives
+\[
+\frac{(Q_{A\setminus B} - Q_{A\cap B})^2y_{A\setminus B}^2y_{B\setminus A}}{(y_{A\cap B}+y_{B\setminus A})(y_{A\setminus B}+y_{A\cap B}+y_{B\setminus A})}
+\]
+which is positive. So $f$ is consecutive submodular. That the  cases $\left\( \alpha, \beta \right\) = \left\lbrace \left(4,3\right), \left(5,4\right), \dots \right\rbrace$ are also consecutive submodular will be shown from a more general result below. 
+
+We will see that the notion of consecutive submodularity alone is not enough to guarantee even WCPP. That it can come from restrictions of concave functions, as in the case of $f(x,y) = \log{((1+x)(1+y))}$ is easy to see.
+\begin{prop} \label{concaveconssm}
+Let $f$ be concave and 2-homogenous, and let $X = \left\lbrace x_1, \dots, x_n\right\rbrace$, $Y = \left\lbrace y_1, \dots, y_n\right\rbrace$ be finite real sequences with $y_i > 0$. Then $F\colon 2^\mathcal{V} \rightarrow \mathbf{R}$ defined by $F\left( S\right) = f\left( \sum_{i \in S}x_i, \sum_{i \in S}y_i\right)$ is consecutive submodular.
+\end{prop}
+\begin{proof}
+Under the assumptions $f$ is also subadditive, as $f(x+y) = f(2(\frac{1}{2}x + \frac{1}{2}y)) \leq f(x)+f(y)$. Now assume $S_1 = \left\lbrace j, \dots, l\right\rbrace$, $S_2 = \left\lbrace k, \dots, m\right\rbrace$, with $j \leq k \leq l \leq m$. Writing $f(\sum_j^k)$ for $f(\sum_j^kx_i, \sum_j^ky_i)$, etc., we have
+\begin{align*}
+f(S_1)+f(S_2) &= f(\sum_j^l)+f(\sum_k^m) = f(\sum_j^{k-1}+\sum_k^l)+f(\sum_k^l+\sum_{l+1}^m) \\
+&\geq \frac{1}{2}f(2\sum_j^{k-1}) + \frac{1}{2}f(2\sum_k^l) + \frac{1}{2}f(2\sum_k^l) + \frac{1}{2}f(2\sum_{l+1}^m) \\
+&=f(\sum_j^{k-1})+2f(\sum_k^l)+f(\sum_{l+1}^m) \\
+&\geq f(\sum_j^m)+f(\sum_k^l) = f(S_1\cup S_2)+f(S_1\cap S_2).
+\end{align*} 
+\end{proof}
+
+% \begin{thm} \label{thm1}
+% Let $f(x,y) = x^{\alpha}y^{-\beta}$ be a rational score function with $\alpha > \beta > 0$. Then $f$ satisfies CPP if and only if $\alpha - \beta = 1$ and $\alpha$ is even. $f$ satisfies WCPP if and only if $\alpha - \beta \geq 1$ and $\alpha$ is even. 
+% \end{thm}
+
+\subsection{Relaxation results for $X \subseteq \mathbf{R}^+$}
+The general idea contained in the results in Theorem \ref{thm1} relate a dataset $\mathcal{D} = \left\lbrace \left( x_i, y_i \right)\right\rbrace_{i=1}^{n}$ and a score function $f$ to a natural set function $F$, and obtains simplifications to the unconstrained maximization problem when $f$ enjoys certain properties (convexity, subadditivity, or both). We would like to understand when the converse is true: given a set function $F\colon 2^{\mathcal{V}} \rightarrow \mathbb{R}$ and sequences $X$, $Y$ of $\mathbb{R}$, under what conditions can we view the function $F$ as acting on a subset of $\mathcal{C}$ by $f\left( \sum_{S \subseteq \mathcal{V}}x_i, \sum_{S \subseteq \mathcal{V}}y_i\right) = F\left( S\right)$, for some well-behaved $f$?  In our case we are looking for an extension whose domain lies in $\mathbf{R}^2$, not $\mathbf{R}^\mathcal{V}$, in order to use the CPP and WCPP machinery. The natural domain is the $\textit{partition polytope}$ of $X, Y$.
+
+\begin{definition}
+For $S \subseteq \mathcal{V}$, let $p_S = (\sum_{i \in S}x_i,\sum_{i \in S}y_i) \in \mathbf{R}^2$.  The \emph{partition polytope} $\mathcal{C}$ and the \emph{constrained partition polytope} $\underline{\mathcal{C}}$ are defined by $\mathcal{C} = \hat{P}$ and $\underline{\mathcal{C}} = \hat{\underline{P}}$ respectively, where $P = \{p_S: S \subseteq \mathcal{V}\}$ and $\underline{P} = \{p_S: S \subseteq \mathcal{V}, S \neq \emptyset , S \neq \mathcal{V}\}$, where $\hat{S}$ denotes the convex hull of the set $S$.
+\end{definition}
+
+When is it the case that $F$ extends to a possibly convex, subadditive $f$ on $\mathcal{C}$ or $\underline{\mathcal{C}}$  which allows for exact $\mathcal{O}\left( n^2t\right)$ WCPP- or CPP-based exact maximiation over partitions of size $t$? 
+
+Submodularity alone does not help in our case. Take $X$, $Y \subseteq \mathbf{R}^+$ and consider $F(S) = \log{(1 + \sum_{i \in S} x_i)(1 + \sum_{i \in S}y_i)}$, the restricution of $f(x,y) = \log{((1+x)(1+y))}$ Then $F$ is submodular, subadditive, $F(0) = 0$, but concave in the upper half-plane. In fact, it is easy to see that $F$ does not satisfy WCPP$(\mathbf{R}^+)$ so that there can be no convex extension to $\mathcal{C}$. The Lovasz extension to the $n$-dimensional hypercube, however, is guaranteed convex. $f$ is not decreasing in $y$ and is not a natural candidate for a score function in the context of spatial scan statistics, for that we may use $F(S) = \sqrt{\sum_{i \in S}x_i}$, which is submodular, subadditive, and whose natural extension to the ambient partition polytope is nondecreasing in $x$, nonincreasing in $y$, $f(0) = 0$, yet doesn't satisfy WCPP$(\mathbf{R}^+)$. We first investigate what properties the restriction $F$ of a smooth score function $f$, along with $X, Y$ arbitrary, that satisfies WCPP or CPP. 
+
+\begin{lemma} \label{lemma1}
+Let $f\colon \mathbv{R}^2_+ \rightarrow \mathbf{R}$ be convex, with $f\left( 0\right) = 0$. Then
+\begin{enumerate}[(i)]
+\item if $f$ is nondecreasing in $x$, then $\frac{x_1}{y_1} \leq \frac{x_2}{y_2} \implies \frac{f\left( x_1,y_1\right)}{y_1} \leq \frac{f\left( x_1+x_2,y_1+y_2\right)}{y_1+y_2}$
+\item  if $f$ is nonincreasing in $x$, then $\frac{x_1}{y_1} \leq \frac{x_2}{y_2} \implies \frac{f\left( x_2,y_2\right)}{y_2} \leq \frac{f\left( x_1+x_2,y_1+y_2\right)}{y_1+y_2}$
+\item  if $f$ is nondecreasing in $y$, then $\frac{x_1}{y_1} \leq \frac{x_2}{y_2} \implies \frac{f\left( x_2,y_2\right)}{x_2} \leq \frac{f\left( x_1+x_2,y_1+y_2\right)}{x_1+x_2}$
+\item if $f$ is nonincreasing in $y$, then $\frac{x_1}{y_1} \leq \frac{x_2}{y_2} \implies \frac{f\left( x_1,y_1\right)}{x_1} \leq \frac{f\left( x_1+x_2,y_1+y_2\right)}{x_1+x_2}$
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\begin{enumerate}[(i)]
+\item Let $(x_1,y_1)$, $(x_2,y_2) \in \mathbf{R}^+ \times \mathbf{R}^+$ with $\frac{x_1}{y_1} \leq \frac{x_2}{y_2}$. It then follows that $\frac{x_1}{y_2} \leq \frac{x_1 + x_2}{y_1 + y_2} \leq \frac{x_2}{y_2}$, so for $\alpha = \frac{y_1}{y_1 + y_2}$ we have $\alpha(x_1 + x_2, y_1 + y_2) = (\tilde{x}, \tilde{y})$ satisfies $\tilde{x} \geq x_1$, $\tilde{y} = y_1$. Then
+\begin{align*}
+\alpha f(x_1 + x_2, y_1 + y_2) &= \alpha f(x_1 + x_2, y_1 + y_2) + (1-\alpha)f(0, 0) \\
+&\geq f(\tilde{x}, \tilde{y}) \\
+&\geq f(x_1,y_1)
+\end{align*}
+as $f$ is nondecreasing in $x$, so that $\frac{f(x_1 + x_2,y_1 + y_2)}{y_1 + y_2} \geq \frac{f(x_1, y_1)}{y_1}$.
+\item For $\alpha = \frac{y_2}{y_1 + y_2}$ we have $\alpha(x_1 + x_2, y_1 + y_2) = (\tilde{x}, \tilde{y})$ satisfies $\tilde{x} \leq x_2$, $\tilde{y} = y_2$. Then as above $\alpha f(x_1 + x_2, y_1 + y_2) \geq f(x_1,y_1)$ and the result follows.
+\end{enumerate}
+Cases (iii), (iv) follow similar lines of reasoning.
+\end{proof}
+
+\begin{lemma} \label{lemma2}
+Let $f\colon \mathbf{R}^2_+ \rightarrow \mathbf{R}$ be convex, subadditive, with $f\left( 0\right) = 0$. Then
+\begin{enumerate}[(i)]
+\item if $f$ is nondecreasing in $x$, then $\frac{x_1}{y_1} \leq \frac{x_2}{y_2} \implies \frac{f\left( x_1,y_1\right)}{y_1} \leq \frac{f\left( x_1+x_2,y_1+y_2\right)}{y_1+y_2} \leq \frac{f\left( x_2,y_2\right)}{y_2}$
+\item if $f$ is nonincreasing in $x$, then $\frac{x_1}{y_1} \leq \frac{x_2}{y_2} \implies \frac{f\left( x_2,y_2\right)}{y_2} \leq \frac{f\left( x_1+x_2,y_1+y_2\right)}{y_1+y_2} \leq \frac{f\left( x_1,y_1\right)}{y_1}$
+\item if $f$ is nondecreasing in $y$, then $\frac{x_1}{y_1} \leq \frac{x_2}{y_2} \implies \frac{f\left( x_2,y_2\right)}{x_2} \leq \frac{f\left( x_1+x_2,y_1+y_2\right)}{y_1+y_2} \leq \frac{f\left( x_1,y_1\right)}{x_1}$
+\item if $f$ is nonincreasing in $y$, then $\frac{x_1}{y_1} \leq \frac{x_2}{y_2} \implies \frac{f\left( x_1,y_1\right)}{x_1} \leq \frac{f\left( x_1+x_2,y_1+y_2\right)}{y_1+y_2} \leq \frac{f\left( x_2,y_2\right)}{x_2}$
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\begin{enumerate}[(i)]
+\item The inequality $\frac{f\left( x_1,y_1 \right)}{y_1} \leq \frac{f\left( x_1+x_2,y_1+y_2 \right)}{y_1+y_2}$ follows from convexity of $f$ and the previous lemma. If $f$ is convex, subadditive, with $f(0) = 0$, then $f(1) \leq 1$, and 
+\[
+f(nx) \leq nf(x) \Rightarrow f((n+1)x) \leq f(nx) + f(s) \leq (n+1)f(x),
+\]
+so that $f(nx) \leq nf(x)$ for all $n \in \mathbf{N}$ by induction. Now let $\lambda \in \mathbf{R}$ and set $l = \lfloor \lambda \rfloor$, $\rho = \lambda - l$. Then $\lambda = \rho(l+1) + (1-\rho)l$ so by convexity, $f(\lambda x) \leq \rho f((l+1)x) + (1-\rho)f(lx)$.
+Finally, let $\lambda \in \left[1, \infty\right)$. Then
+\begin{align*}
+f(\lambda x) &\leq \rho f((l+1)x) + (1-\rho)f(lx) \\
+&\leq \rho(l+1)f(x) + (1 - \rho)lf(x) \\
+&= \lambda f(x),
+\end{align*}
+so that $f$ is $\left[1,\infty\right)$-subhomogeneous. With $(x_1,y_1)$, $(x_2,y_2)$, $\frac{x_1}{y_1} \leq \frac{x_2}{y_2}$, setting $\alpha = \frac{y_1+y_2}{y_2}$, and $\alpha(x_2, y_2) = (\tilde{x}, \tilde{y})$, it follows that $\tilde{x} \geq x_1+ x_2$, and $\tilde{y} = y_1 + y_2$.  By subhomogeneity,
+\begin{align*}
+\alpha f(x_2, y_2) &\geq f(\tilde{x}, \tilde{y}) \\
+&\geq f(x_1 + x_2,y_1 + y_2),
+\end{align*} 
+from which it follows that $\frac{f(x_2,y_2)}{y_2} \geq \frac{f(x_1 + x_2, y_1 + y_2)}{y_1 + y_2}$.
+\item The inequality $\frac{f\left( x_2,y_2 \right)}{y_2} \leq \frac{f\left( x_1+x_2,y_1+y_2 \right)}{y_1+y_2}$ follows from the previous lemma, now set $\alpha = \frac{y_1+y_2}{y_1}$, then $\alpha\left( x_1,y_1 \right) = \left( \tilde{x}, \tilde{y}\right)$ with $\tilde{x} \leq x_1+x_2$, $\tilde{y} = y_1+y_2$. Again by subhomogeneity, $\alpha f\left( x_1,y_1\right) \geq f\left( \tilde{x}, \tilde{y}\right)$, implying $\frac{f\left( x_1+x_2,y_1+y_2\right)}{y_1+y_2} \leq \frac{f\left( x_1,y_1\right)}{y_1}$ 
+\end{enumerate}
+Cases (iii), (iv) follow similar lines of reasoning.
+\end{proof}
+
+ We can apply this to the sequence
+\[
+0 \leq \frac{C_x^1}{C_y^1} \leq \dots \leq \frac{C_x^n}{C_y^n}
+\]
+obtaining, for a convex score function $f$, nondecreasing in $x$
+\begin{equation}\label{bdyascending}
+0 \leq \frac{f(U_1)}{C_y^1} \leq \dots \leq \frac{f(U_n)}{C_y^n}.
+\end{equation}
+
+Similarly, for the sequence
+\[
+0 \leq \frac{C_x^n}{C_y^n} \leq \frac{C_x^{-2}}{C_y^{-2}} \leq \dots \leq \frac{C_x^{-n}}{C_y^{-n}}
+\]
+for a convex, subadditive score function $f$, nondecreasing in $x$
+\begin{equation}\label{bdydescending}
+0 \leq \frac{f(U_n)}{C_y^n} \leq \frac{f(U_{-2})}{C_y^{-2}} \leq \dots \leq \frac{f(U_{-n})}{C_y^{-n}}.
+\end{equation}
+It was shown in [\citep{PehlNeill}] that the points 
+\[
+\left\lbrace \left(C_x^0, C_y^0 \right), \left(C_x^1, C_y^1 \right), \dots, \left(C_x^n, C_y^n \right), \left(C_x^{-2}, C_y^{-2} \right), \left(C_x^{-3}, C_y^{-3} \right), \dots \left(C_x^{-n}, C_y^{-n} \right) \right\rbrace
+\]
+are precisely the vertices of the partition polytope $\mathcal{C}$ for a given $X \subseteq \mathbf{R}$, $Y \subseteq \mathbf{R}$ traversed in clockwise order starting at the origin. The relations in \ref{bdyascending} state that $f\left( x,y\right)/y$ or $f\left( x,y\right)/x$ is increasing on the boundary points as they are traversed in a clockwise direction, starting at 0.
+
+\begin{definition}
+Order the elements in $\mathcal{U}$ by $S_1, \dots, S_{2n-1}$, and the corresponding polytope points $p_{S_1}, \dots, p_{S_{2n-1}}$ by 
+\begin{align*}
+& S_1 = C^1, \dots, S_n = C^n, S_{n+1} = C^{-2}, \dots, S_{2n-1} = S^{-n}
+\end{align*}
+and let $p_{S_j} = (p_{j,x}, p_{j,y})$, for all $j = 1, \dots, 2n-1$. 
+The representation $(F, X, Y)$ is boundary expanding in $y$if 
+\begin{align*}
+0 \leq \frac{F(S_1)}{p_{1,y}} \leq \dots \leq \frac{F(S_{2n-1})}{p_{2n-1,y}} ,
+\end{align*}
+and boundary expanding in $x$ if 
+\begin{align*}
+0 \leq \frac{F(S_1)}{p_{n,x}} \leq \dots \leq \frac{F(S_{n})}{p_{n,x}}.
+\end{align*}
+We say $(F,X,Y)$ is boundary expanding if it is boundary expanding in $y$. In addition, $(F,X,Y)$ is ascending boundary expanding in $y$ if 
+\begin{align*}
+0 \leq \frac{F(S_1)}{p_{n,y}} \leq \dots \leq \frac{F(S_{n})}{p_{n,y}},
+\end{align*}
+where $S_1, \dots, S_n$ are the ascecending consecutive nonsplitting subsets of $\mathcal{V}$,m and descending boundary expanding in $y$ if 
+\begin{align*}
+0 \leq \frac{F(S_n)}{p_{n,y}} \leq \frac{F(S_{-2})}{p_{-2,y}}\leq \dots \leq \frac{F(S_{-n})}{p_{in,y}}.
+\end{align*}
+The ascending and descending boundary expanding properties in $x$ are defined similarly.
+\end{definition}
+
+\begin{corollary}
+If the score function $f$ is convex and nondecreasing in $x$, then its restriction $F$ is boundary ascending. If $f$ is also subadditive, $F$ is boundary descending.
+\end{corollary}
+
+In fact $f$ as above satisfies a slightly strong condition which will be important later, it is $\textit{boundary expanding convex}$.
+\begin{definition}
+A set function $F$ is \emph{boundary expanding convex} if for any consecutive splitting sets $U_{i-1}, U_i, U{i+1}$ with $\frac{C^{i-1}_x}{C_{i-1}_y} \leq \frac{C^i_x}{C_i_y} \leq \frac{C^{i+1}_x}{C_{i+1}_y}$, we have
+\[
+\frac{\frac{F\left( U_i\right)}{C^i_y}-\frac{F\left( U_{i-1}\right)}{C^{i-1}_y}}{\frac{C^i_x}{C^i_y}-\frac{C^{i-1}_x}{C^{i-1}_y}} \leq \frac{\frac{F\left( U_{i+1}\right)}{C^{i+1}_y}-\frac{F\left( U_i\right)}{C^i_y}}{\frac{C^{i+1}_x}{C^{i+1}_y}-\frac{C^i_x}{C^i_y}}
+\]
+\end{definition}
+\begin{corollary} \label{boundaryexpandingconvex}
+If the score function $f$ is convex, subadditive, and nondecreasing in $x$ then its restriction $F$ is boundary expanding convex.
+\end{corollary}
+\begin{proof}
+Define the function $h \colon \mathcal{C}_x \rightarrow \mathbf{R}^+$ by $h\left( x\right) = f\left( x, 1\right)$. Assume that the three sets $U_{i-1}, U_i, U_{i+1}$ are all ascending consecutive ascending subsets of $\mathcal{V}$, so that $\frac{C^{i-1}_x}{C^{i-1}_y} \leq \frac{C^i_x}{C^i_y} \leq \frac{C^{i+1}_x}{C^{i+1}_y}$. Then, since $f$ is homogeneous, 
+\begin{align*}
+\frac{\frac{f\left( C^i_x,C^i_y\right)}{C^i_y} - \frac{f\left( C^{i-1}_x,C^{i-1}_y\right)}{C^{i-1}_y}}{\frac{C^i_x}{C^i_y} - \frac{C^{i-1}_x}{C^{i-1}_y}} &\leq \frac{\frac{f\left( C^{i+1}_x,C^{i+1}_y\right)}{C^{i+1}_y} - \frac{f\left( C^i_x,C^i_y\right)}{C^i_y}}{\frac{C^{i+1}_x}{C^{i+1}_y} - \frac{C^i_x}{C^i_y}} \\
+\Leftrightarrow \frac{h\left( \frac{C^i_x}{C^i_y}\right) - h\left( \frac{C^{i-1}_x}{C^{i-1}_y}\right)}{\frac{C^i_x}{C^i_y} - \frac{C^{i-1}_x}{C^{i-1}_y}} &\leq \frac{h\left( \frac{C^{i+1}_x}{C^{i+1}_y}\right) - h\left( \frac{C^i_x}{C^i_y}\right)}{\frac{C^{i+1}_x}{C^{i+1}_y} - \frac{C^i_x}{C^i_y}}
+\end{align*}
+This inequality follows directly from convexity of the auxiliary function $h$ defined by $x \mapsto f\left( x, 1\right)$. The same argument holds if the sets are mixed ascending and descending, or all descending, as long as the first inequality holds, as $h$ is increasing convex.
+\end{proof}
+
+We now give conditions on $f$ under which the restriction $F$ is consecutive submodular.
+
+\begin{prop}
+If the score function $f$ is $C^2$-smooth, convex and subadditive, and $X \subseteq \mathbf{R}_+$, $Y \subseteq \mathbf{R}$, then the restriction $F$ is weakly consecutive submodular.
+\end{prop}
+\begin{proof}
+Let $p_1 = \left( x_1, y_1\right), p_2 = \left( x_2, y_2\right) \in \mathbf{R}^2$ satsify $x_1 > x_2$, $y_1 < y_2$. Denote by $p_1 \wedge p_2, p_1 \vee p_2$ the coordinate-wise minimum, maximum. Then
+\[
+\int \int_Rf_{xy}dxdy = f\left( p_1 \wedge p_2\right) + f\left( p_1 \vee p_2\right) - f\left( p_1\right) - f\left( p_2\right)
+\]
+where $R$ is the rectangle with vertices $\left\lbrace p_1, p_2, p_1\wedge p_2, p_1 \vee p_2\right\rbrace$. So if $f_{xy} \leq 0$ on $R$, then the quantity $f\left( p_1\right) + f\left( p_2\right) - f\left( p_1 \wedge p_2\right) - f\left( p_1 \vee p_2\right)$ is nonnegative.
+
+We will first show that $f$ satisfies property (ii) of \ref{consdimreturns}. To this end consider the parallelogram $P$ with vertices
+\[
+\left\lbrace q_1, q_2, q_3, q_4\right\rbrace = \left\lbrace \left( C_x^{j,k}, C_y^{j,k}\right), \left( C_x^{j,k-1}, C_y^{j,k-1}\right), \left( C_x^{j-1,k-1}, C_y^{j-1,k-1}\right), \left( C_x^{j-1,k}, C_y^{j-1,k}\right) \right\rbrace
+\]
+in order when traversing the parallelogram counterclockwise, and define $I = f\left( q_1\right) + f\left( q_3\right) - f\left( q_2\right) - f\left( q_4\right)$. By the diminishing returns property (\ref{consdimreturns}) it suffices to show that $I  \geq 0$.  
+
+Consider the affine mapping $\Theta\left( x,y\right) = \left( \theta_1\left( x,y\right), \theta_2\left( x,y\right) \right)$, where 
+\begin{align*}
+\theta_1\left( x,y\right) &= C_x^{k,k}x + C_x^{j-1,j-1}y + C_x^{j,k-1} \\
+\theta_2\left( x,y\right) &= C_y^{k,k}x + C_y^{j-1,j-1}y + C_y^{j,k-1}
+\end{align*}
+$\Theta$ maps the unit square $S$ to the parallelogram, retaining the order of the vertices $\left\lbrace \bold{e_1}, 0, \bold{e_2}, \bold{e_1}+\bold{e_2}\right\rbrace$ and $\left{q_1,q_2,q_3,q_4\right}$. By considering the lifting $g = (f \circ \Theta) \colon S \rightarrow \mathbf{R}$
+it suffices to show that $g_{xy} \leq 0$.
+We have
+\begin{align*}
+    \frac{\partial^2 g}{\partial x\partial y} &= \left[\ \frac{\partial^2 f}{\partial \theta_1^2}\frac{\partial \theta_1}{\partial y} + \frac{\partial^2f}{\partial \theta_1\partial \theta_2}\frac{\partial \theta_2}{\partial y}\right]\frac{\partial \theta_1}{\partial x} + \frac{\partial f}{\partial \theta_1}\frac{\partial^2 \theta_1}{\partial x\partial y} \\
+    &+ \left[ \frac{\partial^2f}{\partial \theta_2\partial \theta_1}\frac{\partial \theta_1}{\partial y} + \frac{\partial^2 f}{\partial \theta_1^2}\frac{\partial \theta_2}{\partial y}\right]\frac{\partial \theta_2}{\partial x} + \frac{\partial f}{\partial \theta_2}\frac{\partial^2 \theta_2}{\partial x\partial y} \\
+    &= \left[ C_x^{k,k}C_y^{j-1,j-1} + C_x^{j-1,j-1}C_y^{k,k}\right]f_{xy} + C_x^{k,k}C_x^{j-1,j-1}f_{xx} + C_y^{k,k}C_y^{j-1,j-1}f_{yy} \numberthis \label{gmixedpartial}
+\end{align*}
+It was shown in the proof of \ref{lemma2} that for $f$ convex, subadditive, with $f(0,0) = 0$, $f$ is also $[1,\infy\left)$-subhomogeneous. It is easy to see that $f$ is $\left(0, 1\right]$-subhomogeneous: for $\alpha \in \left( 0, \infty \right]$ we have $\alpha f\left( x,y\right) = \alpha f\left( x,y\right) + \left( 1-\alpha \right)f\left( 0,0\right) \geq f\left(\alpha x, \alpha y\right)$, so that $f$ is positive subhomogeneous. Since, for any $\lambda \in \left[0, \infty \right)$, $f\left(\lambda^{-1}\lambda x,\lambda^{-1}\lambda y\right) \leq \lambda^{-1}f\left(\lambda x, \lambda y\right)$, so that $f\left( \lambda x, \lambda y\right) \geq \lambda f\left( x,y\right)$, $f$ is also positive superhomogeneous, and therefore homogeneous. By Euler's theorem we can write $f\left(x, y\right) = f_x\left(x,y\right)x + f_y\left(x,y\right)y$. Differentiating this expression with respect to $x$, $y$ gives
+\begin{align*}
+f_{xx} &= -\frac{y}{x}f_{xy} \\
+f_{yy} &= -\frac{x}{y}f_{xy}
+\end{align*}
+The expression in (\ref{gmixedpartial}) can then be written
+\[
+\frac{\partial^2 g}{\partial x\partial y} = \left( C_x^{k,k}C_y^{j-1,j-1} + C_x^{j-1,j-1}C_y^{k,k} - \frac{\theta_2\left( x,y \right)}{\theta_1\left( x,y\right)}C_x^{k,k}C_x^{j-1,j-1} - \frac{\theta_1\left( x,y \right)}{\theta_2\left( x,y\right)}C_y^{k,k}C_y^{j-1,j-1}\right)f_{xy}
+\]
+To show this is positive over the rectangle $R$, substitute $z = \frac{\theta_1\left( x,y \right)}{\theta_2\left( x,y\right)}$, and multiply the term in parentheses by $z$, obtaining the quadratic
+\[
+q\left( z\right) = -C_y^{k,k}C_y^{j-1,j-1}z^2 + \left( C_x^{k,k}C_y^{j-1,j-1} + C_x^{j-1,j-1}C_y^{k,k}\right)z - C_x^{k,k}C_x^{j-1,j-1}.
+\]
+It is easy to see that $q\left( z_1\right) = q\left( z_2\right) = 0$, where $z_1 = \frac{C_x^{j-1,j-1}}{C_y^{j-1,j-1}}, z_2 = \frac{C_x^{k,k}}{C_y^{k,k}}$, and the leading coefficient is negative. So $q$ is positive for those points whose image is in the wedge $\mathcal{W}\left(\mu_1,\mu_2\right) = \left\lbrace (x,y) : y > 0, \frac{C_x^{j-1,j-1}}{C_y^{j-1,j-1}} \leq \frac{x}{y} \leq \frac{C_x^{k,k}}{C_y^{k,k}} \right\rbrace$. But the parallelogram $P$ clearly lies in the wedge, being bounded by $\frac{C_x^{j-1,k-1}}{C_y^{j-1,k-1}} \leq \frac{x}{y} \leq \frac{C_x^{j,k}}{C_y^{j,k}}$. So $\frac{\partial^2 g}{\partial x\partial y} \leq 0$ and $I \geq 0$, from which consecutive submodularity follows.
+
+To show that property (i) of \ref{consdimreturns} is satisfied, use similar reasoning on the parallelogram $P$ defined by 
+\[
+\left\lbrace q_1, q_2, q_3, q_4\right\rbrace = \left\lbrace \left( C_x^{j+1,k}, C_y^{j+1,k}\right), \left( C_x^{j+1,k+1}, C_y^{j+1,k+1}\right), \left( C_x^{j,k+1}, C_y^{j,k+1}\right), \left( C_x^{j,k}, C_y^{j,k}\right) \right\rbrace
+\]
+The affine mapping which takes the unit square $R$ to $P$ is $\Theta\left( x,y\right) = \left( \theta_1\left( x,y\right), \theta_2\left( x,y\right) \right)$, where 
+\begin{align*}
+\theta_1\left( x,y\right) &= C_x^{k+1,k+1}x + C_x^{j,j}y + C_x^{j+1,k} \\
+\theta_2\left( x,y\right) &= C_y^{k+1,k+1}x + C_y^{j,j}y + C_y^{j+1,k}
+\end{align*}
+We again calculate the mixed partial $\frac{\partial^2 \left( \f \circ \Theta \right)}{\partial x\partial y}$ and after applying the homogeneity relations we obtain the quadratic
+\[
+q\left( z\right) = -C_y^{j,j}C_y^{k+1,k+1}z^2 + \left( C_x^{k+1,k+1}C_y^{j,j} +C_x^{j,j}C_y{k+1,k+1} \right)z - C_x^{k+1,k+1}C_x^{j,j}
+\]
+which has roots $z_1 = \frac{C_x^{j,j}}{C_y^{j,j}}, z_2 = \frac{C_x^{k+1,k+1}}{C_y^{k+1,k+1}}$ which form a cone which bounds $P$, from which the desired inequality follows.
+\end{proof}
+
+\begin{corollary}
+For $f$ $C^2$-smooth, convex and subadditive, and $X \subseteq \mathbf{R}^+$, $Y \subseteq \mathbf{R}$, the restriction $F$ is strongly consecutive submodular and boundary expanding convex.
+\end{corollary}
+\begin{proof}
+$F$ is weakly consecutive submodular by the previous Proposition. For $U, V \subseteq \mathcal{V}$ consecutive with $\U \cap V = \emptyset$, the inequality (\ref{submod}) follows trivially by subadditivity. The boundary expanding convex property follows from Corrollary \ref{boundaryexpandingconvex}.
+\end{proof}
+
+The set of rational score functions $f\colon \mathbf{R}^2_+ \rightarrow \mathbf{R}$ of the form $f\left( x,y\right) = x^\alpha y^{-\beta}$, for $\alpha > \beta \geq 0$ can easily be classified. The principal minors of the Hessian are given by
+\begin{align*}
+M_1 &= \alpha(\alpha-1)x^{\alpha-2}y^{-\beta}, \\
+M_2 &= \alpha\beta(\alpha-\beta-1)x^{2(\alpha-1)}y^{-2(\beta+1)},
+\end{align*}
+and $f$ is subadditive if and only if $\alpha - \beta \leq 1$, hence, for $F$, the restriction of $F$ given $X, Y \subseteq \mathbf{R}^+$
+\begin{align*}
+F \text{ is consecutive submodular} \Leftrightarrow \alpha - \beta = 1
+\end{align*}
+
+
+$\ignore{
+        To show that $f$ is consecutive submodular, we use Proposition \ref{consdimreturns}. Let $1 \leq i \leq j \leq k \leq n$ be chosen. Assume $f$ is nondecreasing in $x$, if $f$ is nonincreasing in $y$ the argument is similar. Then
+        \begin{align*}
+        f\left(\sum_j^k\right) - f\left( \sum_j^{k-1}\right) &- \left(f\left( \sum_i^k\right) - f\left( \sum_i^{k-1}\right) \right) \\
+        &\geq \left( \frac{\sum_j^ky_i}{\sum_j^{k-1}y_i} - 1\right)f\left( \sum_j^{k-1}\right) - \left( \frac{\sum_i^ky_i}{\sum_i^{k-1}y_i} - 1\right)f\left( \sum_i^{k-1} \right) \\
+        &= \left( \left( \frac{\sum_j^ky_i}{\sum_j^{k-1}y_i} - 1\right)\frac{\sum_j^{k-1}y_i}{\sum_i^{k-1}y_i} - \left( \frac{\sum_i^ky_i}{\sum_i^{k-1}y_i} - 1\right)\right)f\left( \sum_i^{k-1}\right) \\
+        &= \left( \frac{\sum_j^ky_i - \sum_j^{k-1}y_i - \sum_i^ky_i + \sum_i^{k-1}y_i}{\sum_i^{k-1}y_i}\right)f\left( \sum_i^{k-1}\right) \\
+        &= 0
+        \end{align*}
+}
+$$\ignore{
+        To show that $F$ is consecutive submodular, we show that $f$ is $\textit{inframodular}$ in the sense of $\cite{article13}$:
+        \[
+        f(x+h) - f(x) \geq f(y+h) - f(y),
+        \]
+        for $x,y \in\mathbf{R}^2$, $x \leq y$, $h \geq 0$, where $x \leq y$ is in the sense of majorization: $x_i \leq y_i$ for all $i$, and $h_i \geq 0$ for all $i$. Then setting $x = (C_x^{k,l}, C_y^{k,l})$, $y = (C_x^{k,l}+C_x^{l+1,m},C_y^{k,l}+C_y^{l+1,m})$, $h = (C_x^{j,k-1},C_y^{j,k-1}$ implies that
+        \[
+        F(S_1) + F(S_2) \geq F(S_1 \cap S_2) + F(S_1 \cup S_2)
+        \]
+        as desired. Inframodularity is guaranteed by Corollary 8 of $\cite{article13}$ if $f$ is convex in each variable separately, and real submodular (or $\textit{continuous submodular}$ in the sense of $\cite{article14}$). The first is assured by convexity of $f$, while the second, continuous submodularity is
+}$
+$\ignore{
+        To show that $F$ is consecutive submodular, let $S_1 = \left\lbrace j, \dots, l\right\rbrace$, $S_2 = \left\lbrace k, \dots, m\right\rbrace$ be consecutive subsets. If $S_1 \cap S_2 = \emptyset$ then the inequality $F(S_1) + F(S_2) \geq F(S_1 \cap S_2) + F(S_1 \cup S_2)$ holds by subadditivity of $f$, while it trivally holds for $S_1 \subseteq S_2$ or $S_2 \subseteq S_1$. So assume $ j \leq k \leq l \leq m$, and define the function $g\colon \mathbf{R}^+ \to \mathbf{R}$ by 
+        \begin{align*}
+        g(\alpha) = &f((C_x^{j,k-1},C_y^{j,k-1}) + \alpha(C_x^{k,l}, C_y^{k,l})) + f((C_x^{l+1,m},C_y^{l+1,m}) + \alpha(C_x^{k,l}, C_y^{k,l})) \\
+        &- f((C_x^{j,k-1},C_y^{j,k-1}) + (C_x^{l+1,m},C_y^{l+1,m}) + \alpha(C_x^{k,l}, C_y^{k,l}))  - f(\alpha(C_x^{k,l}, C_y^{k,l}))\\
+        \end{align*}
+        At $\alpha = 0$, this function represents the alternating sum of $f$ evaluated at the vertices of a parallelogram with vertex at $(0,0)$ and spanned by $v = (C_x^{j,k-1},C_y^{j,k-1})$, $w = (C_x^{l+1,m},C_y^{l+1,m})$. By subadditivity, $g(0) \geq 0$. Since $f$ is continuous, $\lim_{\alpha \rightarrow \infty}g(\alpha) = 0$. Since $g$ is nonincreasing, we have $g \geq 0$, in particular, $F(S_1) + F(S_2) \geq F(S_1 \cap S_2) + F(S_1 \cup S_2)$ as desired. $\textbf{[The proof $g$ is bounded below by 0 needs work]}$
+}$
+\end{proof}
+
+None of the rational score functions are submodular $\footnote[1]{For $X = \left\lbrace 0,7,8,9\right\rbrace$, $Y = \left\lbrace 4,7,1,1\right\rbrace$, and $A=\left\lbrace 1,3 \right\rbrace$. $B = \left\lbrace 0,2,3 \right\rbrace$, we have $F(A)+F(B) \approx 80.1667$ while $F(A\cup B)+F(A\cap B) \approx 125.3077$}$.
+
+\begin{align*}
+f \text{ rational satisfies CPP} &\Leftrightarrow \alpha - \beta = 1, \alpha \text{ even} \Leftrightarrow f \text{ consecutive submodular} \\
+f \text{ rational satisfies CPP}(\mathbf{R}^+) &\Leftrightarrow \alpha - \beta = 1, \Leftrightarrow f \text{ consecutive submodular on }\mathbf{R}^+
+\end{align*}
+
+
+It is clear from the examples $F(S) = \sqrt{(\sum_{i \in S}x_i)^2 + (\sum_{i \in S}y_i)^2}$, $F(S) = \log{((1+\sum_{i \in S}x_i)(1+\sum_{i \in S}y_i))}$ that consecutive submodularity is not sufficient to guarantee even that WCPP holds. While both are consecutive submodular, the first has a natural convex, subadditive extension to the ambient polytope while the second cannot. But that may not be clear for an arbitrary set function not obtained as a restriction of a continuous function. We seek properties of $F$, likely coupled with consecutive submodularirity, that guarantee CPP. CPP itself will be obtain as a result of Theorem 1, that is, for a given $F$ we seek an extension to the ambient polytope which is convex, subadditive. The extension will not be used as the objective in any relaxation problem, but rather to indicate the desirability of optimizing $F$ directly - by restricting attention to consecutive partitions. So the extension is not of practical use, although in many cases it can be readily calculated (see examples below). 
+To this end, assume $X, Y \subseteq \mathbf{R}^+$, and assume that the set function $F\colon 2^{\mathcal{V}} \to \mathbf{R}$ is defined by $F(S) = f(\sum_{i \in S}x_i,\sum_{i \in S}y_i)$ for some $f$, not necessarily the restriction of any real-valued function on $\mathbf{R}^2$. We will call the triple $(F, X, Y)$ a $\textit{planar representation}$; it essentially defines a real-valued mapping on a subset of points of the partition polytope of $(X, Y)$ for $F$. We will generally consider the set of all planar representations for $F$. The additional property on $F$ relevant to CPP$(\mathbf{R}^+)$ beyond consecutive submodularity is also defined with respect to the consecutive subsets of $\mathcal{V}$.
+
+% What is going on here is that the boundary expanding property as noted is that $g(x,y) = f(x,y)/y$ is nondecreasing as the vertices of $\mathcal{C}$ are traversed in clockwise order, starting with the origin. The vertex farthest from the origin is the partition point associated with the full set $\mathcal{V}$, i.e. $p_{\mathcal{V}}$. Suppose $f$ is convex, subadditive (or convex and \left[1,\infy\right)$-subhomogeneous, equivalently). Then we have increasingness of $g$ from the origin to $p_{\mathcal{V}}$, but no further. If in addition $f$ is subadditive, then we get that $g$ is increasing coming back from $p_{\mathcal{V}}$ to the origin.
+
+Note that the function $f$ is positive subhomogeneous, as it was shown that it is both $\left( 0,1\right)-$ and $\[1, \infy \right)-$ subhomogeneous. If $f$ is positive homogeneous and twice-differentiable, then it can be written $f\left( x\right) = \frac{\partial f}{\partial x}x + \frac{\partial f}{\partial y}y$, and differentiating both sides with respect to $x$ gives $x\frac{\partial^2f}{{\partial x}^2}} + y\frac{\partial^2f}{{\partial xy}^2} = 0$, or $\frac{\partial^2}{\partial xy} = -\frac{x}{y}\frac{\partial^2 f}{{\partial x}^2}$. Since $f$ is coordinatewise convex, the left side is always negative. The negative mixed partial implies that the $f$ is $\textit{continuous submodular}$ $\cite{B}, \cite{BBK}$, i.e., that \begin{align} \label{contsubmodularity}
+f\left( x\right) + f\left( y\right) \geq f\left( x \wedge y\right) + f\left( x \vee y\right),
+\end{align*}$
+where $\wedge$, $\vee$ denote the coordinate-wise minimum and maximum functions on the vectors $x, y$. Integrating $\frac{\partial f^2}{\partial xy}$ over any rectangle with vertices $\left( x_1,y_1\right), \left( x_2,y_2\right), \left( x_1 \wedge x_2, y_1 \wedge y_2\right), \left( x_1 \vee x2, y_1 \vee y_2\right)$ immediately yields the inequality in (\ref{contsubmodularity}). The assumptions above only guarantee that $f$ is real-subhomogeneous. 
+
+\begin{corollary}
+If the score function $f$ is convex, then $F$ is ascending boundary expanding. If $f$ is convex and $(1, \infty)$-subhomogeneous, then it is ascending and descending boundary expanding.
+\end{corollary}
+
+\subsection{Notes on obtaining f from F}
+Notes on obtaining desirable relaxation $f$ from arbitrary set function $F$. One of the nice aspects of obtaining $F$ as a ``restriction'' is that there is an attached notion of boundary and interior for the domain of $F$ viewed as a polytope in $\mathbf{R}^2$. All $F$ have the same domain $\mathcal{V}$, so this domain really depends on $X, Y \subseteq \mathbf{R}_+^2$. We would like to eliminate the role of $f$ and determine when $F$ can be relaxed to obtain an $f$ which is convex, subadditive, or both. We'll have to specify $X, Y$ and an ambient $f$. If we have, for $S \subseteq \mathcal{V}$, $F\left( S\right) = f\left( \sum_{i \in S}x_i, \sum_{i \in S}y_i\right)$ for some convex, additive $f$ then it is clear we can optimize $F$ by simply evaluating $f$ on a discrete subset of the boundary of $\mathcal{C}$. Note that this is also true if $F\left( U\right) = f\left( \sum_{i \in U}x_i, \sum_{i \in U}y_i\right)$ holds for consecutive nonsplitting $U \subseteq \mathcal{V}$ (i.e. on the ``boundary''), and $F\left( S\right) \geq f\left( \sum_{i \in S}x_i, \sum_{i \in S}y_i\right)$ for any other $S$. We can use this to define a relaxation for $F$. Denote by $\mathcal{U}$ the set of consecutive nonsplitting subsets in $2^{\mathcal{V}}$ and set
+\[
+\underline{f}(x) = \min{\left\lbrace \sum_{U}\lambda_U F(U) \colon U \in \mathcal{U} \text{, } x = \sum_{U \in \mathcal{U}}\lambda_U \cdot p_U \text{, } \lambda_U \geq 0 \text{, for all } U \in \mathcal{U}\right\rbrace}
+\]
+By knowledge of the geometry of $\mathcal{C}$ (vertices are subsets in $\mathcal{U}$), $f^-$ is well-defined on $\mathcal{C}$. We have
+\begin{align*}
+\underline{f}(x) &= \min{\left\lbrace \sum_{U}\lambda_U F(U) \colon U \in \mathcal{U} \text{, } x = \sum_{U \in \mathcal{U}} \lambda_U \cdot p_U \text{, } \lambda_U \geq 0 \text{, for all } U \in \mathcal{U}\right\rbrace}\\
+&= \min_{\substack{\lambda_U \geq 0 \\ U \in \mathcal{U}}}{\left\lbrace \sum_{U}\lambda_U F(U) \colon  x = \sum_{U \in \mathcal{U}} \lambda_U \cdot p_U\right\rbrace} \\
+&= \min_{\substack{\lambda_U \geq 0 \\ U \in \mathcal{U}}}\max_{s \in \mathbf{R}^2}{\left\lbrace \sum_{U in \mathcal{U}}\lambda_U F(U)  + \sum_{k=1}^2 s_k\left( x_k - \sum_{U \in \mathcal{U}} \lambda_U \cdot p_U\right)\right\rbrace} \\
+&= \min_{\substack{\lambda_U \geq 0 \\ U \in \mathcal{U}}}\max_{s \in \mathbf{R}^2}{\left\lbrace s^{\prime} \cdot x - \sum_{U \in \mathcal{U}}\lambda_U\left( s^{\prime} \cdot p_U - F(U)\right)\right\rbrace} \\
+&= \max_{s \in \mathbf{R}^2}\min_{\substack{\lambda_U \geq 0 \\ U \in \mathcal{U}}}{\left\lbrace s^{\prime} \cdot x - \sum_{U \in \mathcal{U}}\lambda_U\left( s^{\prime} \cdot p_U - F(U)\right)\right\rbrace} \\
+&= \max_{s \in \mathcal{B}\left(F \right)}{x^{\prime} \cdot s} = \overline{f}\left( x\right),
+\end{align*}
+where $\mathcal{B}\left( F\right) = \left\lbrace s \in \mathbf{R}^2 \colon s^{\prime} \cdot p_U - F(U) \leq 0 \text{, for all } U \in \mathcal{U}\right\rbrace$. Call $\mathcal{B}(F)$ the $\textit{dual polytope}$ of $F$. 
+We also define second function
+\[
+\underline{\hat{f}}(x) = \min{\left\lbrace \sum_{U}\lambda_U F(U) \colon U \in \mathcal{U} \text{, } x = \sum_{U \in \mathcal{U}}\lambda_U \cdot p_U \text{, } \sum_{U \in \mathcal{U}}\lambda_U = 1\text{, } \lambda_U \geq 0 \text{, for all } U \in \mathcal{U}\right\rbrace},
+\]
+which by similar reasoning can be written as 
+\begin{equation}
+\hat{\overline{f}}\left( x\right) = \max_{s \in \hat{\mathcal{B}}\left( F\right)}{\left( x_0, x_1, 1\right)^{\prime} \cdot s}$, 
+\end{equation}
+where $\hat{\mathcal{B}}\left( F\right) = \left\lbrace s \in \mathbf{R}^3 \colon s^{\prime} \cdot p_U + s_3 -F(U) \leq 0 \text{, for all } U \in \mathcal{U}\right\rbrace$
+
+There are two primals, two duals there, since these are linear programs we have strong duality so that $\underline{f} == \overline{f}$ and $\hat{\underline{f}} == \hat{\overline{f}}$, but it is not generally the case that $\underline{f} == \hat{\underline{f}}$, etc. 
+
+\vspace{16pt}
+\begin{figure} \label{basepolytope}
+\centering
+  \includegraphics[scale=.75]{figures/base_polytope/base_polytope.pdf}
+  \caption{Base polytope for case $n=6$, corresponding to $F(S) = \frac{(\sum_{i \in S}x_i)^2}{\sum_{i \in S}y_i}$, $x = \left\lbrace0.85, 2.05, 2.67, 7.21, 8.2 , 4.03\right\rbrace$, $y = \left\lbrace9.79, 6.35, 4.07, 3.86, 3.45, 0.79\right\rbrace$ }
+\end{figure}
+
+Some stylized facts
+
+\begin{enumerate}[(i)]
+\item Let $F$ be boundary expanding. The inequalities $0 \leq \frac{C_x^1}{C_y^1} \leq \dots \leq \frac{C_x^n}{C_y^n} \leq \frac{C_x^{-2}}{C_y^{-2}} \leq \dots \leq \frac{C_x^{-n}}{C_y^{-n}}$, and the boundary expanding property imply that
+\begin{align*}
+0 &\geq \frac{-C_x^1}{C_y^1} \geq \dots \geq \frac{-C_x^n}{C_y^n} \geq \frac{-C_x^{-2}}{C_y^{-2}} \geq \dots \geq \frac{-C_x^{-n}}{C_y^{-n}} \\
+0 &\leq \frac{F(C_x^1, C_y^1)}{C_y^1} \leq \dots \leq \frac{F(C_x^n, C_y^n)}{C_y^n} \leq \frac{F(C_x^{-2}, C_y^{-2})}{C_Y^{-2}} \leq \dots \leq \frac{F(C_x^{-n}, C_y^{-n})}{C_y^{-n}}
+\end{align*}
+Fix $U \in \mathcal{U}$. Then either $U = \left\lbrace 1, \dots, j\right\rbrace$, for $1 \leq j \leq n$, or $U = \left\lbrace k, \dots, n\right\rbrace$, for $1 \leq k \leq n$. The defining inequality for the dual polytope can be written $s_2 \leq \frac{-C_x}{C_y} + \frac{F(C_x,C_y)}{C_y}$ consecutive nonsplitting set $U$ with $p_U = (C_x, C_y)$. The inequalities above reveal the geometry of the dual polytope - each successive hyperplane boundary has a larger y-intercept and a larger negative slope (see Figure \ref{basepolytope}) The resulting region is convex as it is the intersection of convex sets (it is always convex whether $F$ is boundary expanding or not). It is nicely behaved when $F$ is boundary expanding, it is even nicer when $F$ satisfies a stronger condition on the boundary. Two consecutive (in the sense of the ordering above) consecutive nonsplitting sets $U_{i-1}, U_i$, determine a boundary point in $\mathcal{B}\left( F\right)$ defined by the intersection of the lines
+\begin{align*}
+l_{i-1} &= C^{U^{i-1}}_x s_1 + C^{U^{i-1}}_x s_2 = F\left( U_{i-1}\right) \\
+l_{i} &= C^{U^{i}}_x s_1 + C^{U^{i}}_x s_2 = F\left( U_{i}\right)
+\end{align*}
+A sufficient condition for the intersection of $l_{i-1}, l_i$ to be a binding constraint in $\mathcal{B}\left( F\right)$ is that the x-intercept of the point in $l_{i-1} \cap l_i$ is smaller than the x-intercept of the point in $l_i \cap l_{i+1}$. A little algebra shows that this is equivalent to
+\begin{equation}
+\frac{[\frac{F\left( U_i\right)}{C^i_y} - \frac{F\left( U_{i-1}\right)}{C^{i-1}_y}]}{[\frac{C^{U_i}_x}{C^{U_i}_y} - \frac{C^{U_{i-1}}_x}{C^{U_{i-1}}_y}]} &\leq \frac{[\frac{F\left( U_{i+1}\right)}{C^{i+1}_y} - \frac{F\left( U_i\right)}{C^i_y}]}{[\frac{C^{U_{i+1}}_x}{C^{U_{i+1}}_y} - \frac{C^{U_i}_x}{C^{U_i}_y}]}
+\end{equation}
+Writing $g_i = \frac{C^{U_i}_x}{C^{U_i}_y}$ and $G_i = \frac{F\left( U_i\right)}{C^{U_i}_y}$ the above can be written as $\frac{G_i-G_{i-1}}{g_i-g_{i-1}} \leq \frac{G_{i+1}-G_i}{g_{i+1}-g_i}$. If this inequality holds then each successive consecutive $U \in \mathcal{U}$ with the ordering above defines a new vertex for the base polytope as in the figure.
+\item It is convenient to view the base polytope as a plot in $g-G$ space by the above equivalence (each $U \subseteq \mathcal{U}$ is associated with the point $\left( g_i, G_i\right)$. That $F$ is boundary expanding means that this graph is monotonic nondecreasing. The inequality in the previous item means that it is convex (and nondecreasing, since $X, Y$ consist of positive reals). The binding constraints in the base polytope are associated with the convex envelope of the graph of the set $\mathcal{U}$ in $g-G$ space, the largest convex function that is dominated by the graph (Figure \ref{convexenvelopes})
+
+\begin{figure}[t] \label{convexenvelopes}
+\centering
+\begin{subfigure}{.5\textwidth}
+  \centering
+  \includegraphics[scale=.5]{figures/convex_envelope/convex_env_0.pdf}
+  \caption{Typical plot of set $\mathcal{U}$ with convex envelope as dotted line.}
+  \label{fig:twopart}
+\end{subfigure}%
+\begin{subfigure}{.5\textwidth}
+  \includegraphics[scale=.5]{figures/convex_envelope/convex_env_1.pdf}
+  \caption{Typical plot of set $\mathcal{U}$ with convex envelope as dotted line.}
+  \label{fig:threepart}
+\end{subfigure}
+\end{figure}
+\clearpage
+\item The function $\underline{f}$ is convex, subadditive, and homogeneous, with $f\left(0 \right) = 0$. (any function on $\mathbf{R}^n$ which is convex and subadditive with $f\left( 0\right) = 0$ is homogeneous, while for the converse, for $f$ homogeneous and $f\left( 0\right) = 0$, any one implies the other. The function $\overline{f}$ is convex with $f\left( 0\right) = 0$. So formally defining our extension to be one or the other, we can obtain the properties we want. 
+\item The main remaining detail is to find conditions that ensure that one of our relaxations, or both, dominate $F$ on the interior. We can see that $\underline{f} \leq \overline{f}$, therefore $\hat{\underline{f}} \leq \hat{\overline{f}}$. I found that it is easier to work with the base polytope and the ``hat'', or max versions of the relaxations. I then think of the base polytope as an image in $g-G$ space. In order for the $\underline{f}\left( p_S\right) \geq F\left( S\right)$ to be satisfied, the line $l_S = C^{U_S}_x s_1 + C^{U_S}_x s_2 = F\left( S\right)$ must intersect $\mathcal{B}\left( F\right)$, as we need some nontrivial portion of $\mathcal{B}\left( F\right)$ to be on the ``negative'' side of hyperplane $l_S$. For this we need the condition that the point$\left( g_S, G_S\right)$ be below the convex envelope. If the previous inequality holds, we can find the adjacent consecutive splitting subsets $U_{i-1}, U_i$ satisfying $g_{i-1} \leq g_S \leq g_i$, and check that 
+\begin{equation}
+\frac{G_S-G_{i-1}}{g_S-g_{i-1}} \leq \frac{G_i-G_{i-1}}{g_i-g_{i-1}},
+\end{equation}
+i.e. that the point is below the segment joining $\left( g_{i-1},G_{i-1}\right)$ and $\left( g_i, G_i\right)$. Otherwise we have to check that the point is below the convex envelope. If we do a scatterplot overlay of the image interior points with the image of the consecutive nonsplitting points and their convex envelope, we can distinguish good cases from bad cases. In the first pair of graphs, the interior points will not in general satisfy $\underline{f}\left( p_S\right) \geq F\left( S\right)$ while in the second pair, they will.
+\begin{figure}[t] \label{convexenvelopes}
+\centering
+\begin{subfigure}{.5\textwidth}
+  \centering
+  \includegraphics[scale=.5]{figures/convex_envelope/convex_env_with_int_0.pdf}
+  \caption{Typical plot of set $\mathcal{U}$ with convex envelope as dotted line and image of interior points.}
+  \label{fig:twopart}
+\end{subfigure}%
+\begin{subfigure}{.5\textwidth}
+  \includegraphics[scale=.5]{figures/convex_envelope/convex_env_with_int_1.pdf}
+  \caption{Typical plot of set $\mathcal{U}$ with convex envelope as dotted line and image of interior points.}
+  \label{fig:threepart}
+\end{subfigure}
+\end{figure}
+
+\begin{figure}[t] \label{convexenvelopes}
+\centering
+\begin{subfigure}{.5\textwidth}
+  \centering
+  \includegraphics[scale=.5]{figures/convex_envelope/convex_env_with_int_2.pdf}
+  \caption{Typical plot of set $\mathcal{U}$ with convex envelope as dotted line and image of interior points.}
+  \label{fig:twopart}
+\end{subfigure}%
+\begin{subfigure}{.5\textwidth}
+  \includegraphics[scale=.5]{figures/convex_envelope/convex_env_with_int_3.pdf}
+  \caption{Typical plot of set $\mathcal{U}$ with convex envelope as dotted line and image of interior points.}
+  \label{fig:threepart}
+\end{subfigure}
+\end{figure}
+
+\item I think it is the case that if $F$ allows for a convex relaxation, it will be defined by $\underline{f}$ and WCPP will be satisfied, while $\overline{f}$ will define a convex subadditive relaxation for which we can apply CPP. The conditions I've found are similar to the above inequality, they are analytical, not set-theoretical. As discussed, we have to furnish an $X, Y$, then define a relaxation as above. The boundary conditions only seem to stipulate conditions on $Y$, so something is needed in the interior. Consecutive submodularity doesn't specify any constraints on $X$ - maybe there is a condition similar to it that is the one we're looking for. Also note that I now don't think that the boundary expanding condition is needed; if $F$ is boundary expanding convex as described above, the base polytope is easy to handle and each consecutive nonsplitting subset gives rise to a binding constraint. Otherwise we can say this: $f$ allows for a nice relaxation (convex, subadditive) if the image of all interior points is below the convex envelope. Is there a nicer characterization? 
+
+\clearpage
+\end{enumerate}
+\begin{comment}
+Since $F$ above satisfies CPP$(\mathbf{R}^+)$ by Theorem 1, a converse to the above result would be desirable - obtaining an extension for $(F,X,Y)$ which would guarantee that the CPP$(\mathbf{R}^+)$ holds. To this end, define $F:\mathcal{C} \to \mathbf{R}$ by
+\[
+f^-(x) = \min{\left\lbrace \sum_{U}\lambda_U F(U) \colon U \in \mathcal{U} \text{, } x = \sum_{U \in \mathcal{U}}\lambda_U \cdot p_U \text{, } \lambda_U \geq 0 \text{, for all } U \in \mathcal{U}\right\rbrace}
+\]
+By Proposition 1, $f^-$ is well-defined on $\mathcal{C}$. We have
+\begin{align*}
+f^-(x) &= \min{\left\lbrace \sum_{U}\lambda_U F(U) \colon U \in \mathcal{U} \text{, } x = \sum_{U \in \mathcal{U}} \lambda_U \cdot p_U \text{, } \lambda_U \geq 0 \text{, for all } U \in \mathcal{U}\right\rbrace}\\
+&= \min_{\substack{\lambda_U \geq 0 \\ U \in \mathcal{U}}}{\left\lbrace \sum_{U}\lambda_U F(U) \colon  x = \sum_{U \in \mathcal{U}} \lambda_U \cdot p_U\right\rbrace} \\
+&= \min_{\substack{\lambda_U \geq 0 \\ U \in \mathcal{U}}}\max_{s \in \mathbf{R}^2}{\left\lbrace \sum_{U in \mathcal{U}}\lambda_U F(U)  + \sum_{k=1}^2 s_k\left( x_k - \sum_{U \in \mathcal{U}} \lambda_U \cdot p_U\right)\right\rbrace} \\
+&= \min_{\substack{\lambda_U \geq 0 \\ U \in \mathcal{U}}}\max_{s \in \mathbf{R}^2}{\left\lbrace s^{\prime} \cdot x - \sum_{U \in \mathcal{U}}\lambda_U\left( s^{\prime} \cdot p_U - F(U)\right)\right\rbrace} \\
+&= \max_{s \in \mathbf{R}^2}\min_{\substack{\lambda_U \geq 0 \\ U \in \mathcal{U}}}{\left\lbrace s^{\prime} \cdot x - \sum_{U \in \mathcal{U}}\lambda_U\left( s^{\prime} \cdot p_U - F(U)\right)\right\rbrace} \\
+&= \max_{s \in \mathcal{B}(F)}{x^{\prime} \cdot s},
+\end{align*}
+where $\mathcal{B}(F) = \left\lbrace s \in \mathbf{R}^2 \colon s^{\prime} \cdot p_U - F(U) \leq 0 \text{, for all } U \in \mathcal{U}\right\rbrace$. Call $\mathcal{B}(F)$ the $\textit{dual polytope}$ of $F$. 
+
+\begin{prop}
+If $F$ is consecutive submodular and boundary expanding, then the function $f^-$ is convex, subadditive, and homogeneous. Furthermore, for all $S \subseteq \mathcal{V}$, $f^-(p_S) \geq F(S)$, with $f^-(p_U) = F(U)$ for $U \in \mathcal{U}$.
+\end{prop}
+\begin{proof}
+We first show that the dual polytope $\mathcal{B}(F)$ is convex. The inequalities $0 \leq \frac{C_x^1}{C_y^1} \leq \dots \leq \frac{C_x^n}{C_y^n} \leq \frac{C_x^{-2}}{C_y^{-2}} \leq \dots \leq \frac{C_x^{-n}}{C_y^{-n}}$, and the fact that $F$ is boundary expanding imply that
+\begin{align*}
+0 &\geq \frac{-C_x^1}{C_y^1} \geq \dots \geq \frac{-C_x^n}{C_y^n} \geq \frac{-C_x^{-2}}{C_y^{-2}} \geq \dots \geq \frac{-C_x^{-n}}{C_y^{-n}} \\
+0 &\leq \frac{F(C_x^1, C_y^1)}{C_y^1} \leq \dots \leq \frac{F(C_x^n, C_y^n)}{C_y^n} \leq \frac{F(C_x^{-2}, C_y^{-2})}{C_Y^{-2}} \leq \dots \leq \frac{F(C_x^{-n}, C_y^{-n})}{C_y^{-n}}
+\end{align*}
+Fix $U \in \mathcal{U}$. Then either $U = \left\lbrace 1, \dots, j\right\rbrace$, for $1 \leq j \leq n$, or $U = \left\lbrace k, \dots, n\right\rbrace$, for $1 \leq k \leq n$. The defining inequality for the dual polytope can be written $s_2 \leq \frac{-C_x}{C_y} + \frac{F(C_x,C_y)}{C_y}$ consecutive nonsplitting set $U$ with $p_U = (C_x, C_y)$. The inequalities above reveal the geometry of the dual polytope - each successive hyperplane boundary has a larger y-intercept and a larger negative slope (see Figure 3). The resulting region is convex as it is the intersection of convex sets. Since $f^-$ represents a max of linear functions over a convex set, it is convex. That $f^-$ is subadditive is clear from the definition, as is positive-homogeneity. 
+[REVISE]
+[The inequality on partition points is obtained form a study of the dual polytope]
+\end{proof}
+\begin{prop}
+If $F$ satisfies the conditions of the above Proposition, the it satisfies CPP$(\mathbf{R})^+$.
+\end{prop}
+Similarly,
+\begin{prop}
+If $F$ is consecutive submodular and ascending boundary expanding, then it satisfies WCPP$(\mathbf{R}^+)$.
+\end{prop}
+\vspace{16pt}
+\begin{figure}
+\centering
+  \includegraphics[scale=.75]{figures/base_polytope/base_polytope.pdf}
+  \caption{Base polytope for case $n=6$, corresponding to $F(S) = \frac{(\sum_{i \in S}x_i)^2}{\sum_{i \in S}y_i}$, $x = \left\lbrace0.85, 2.05, 2.67, 7.21, 8.2 , 4.03\right\rbrace$, $y = \left\lbrace9.79, 6.35, 4.07, 3.86, 3.45, 0.79\right\rbrace$ }
+\end{figure}
+\end{comment}
+
+\bibliography{optimization}
+
+\end{document}
